@@ -3,10 +3,10 @@
  * ── このファイルで学ぶこと ──────────────────────────
  *  ・ アプリ全体の骨組み（レイアウト）をどこに置くか
  *  ・ Vuetify のレイアウトコンポーネントの入れ子ルール
- *  ・ <RouterView /> が「今の URL に対応する画面」に差し替わること
- *  【コース Sec.5 / Sec.13】
+ *  ・ <RouterView> のスコープ付き slot と <KeepAlive> の組み合わせ
+ *  【コース Sec.5 / Sec.9 / Sec.13】
  */
-import { RouterView } from 'vue-router'
+import { RouterLink, RouterView } from 'vue-router'
 </script>
 
 <template>
@@ -29,30 +29,47 @@ import { RouterView } from 'vue-router'
         <!--
           【Vue機能 / Sec13 / @p3】RouterLink
           <a href> と違い、ページ全体を再読み込みせずに画面だけ差し替える。
-          【なぜアプリ名をリンクにするのか】どの画面からでも一覧に戻れる、
-          という一般的な慣習に合わせるため。
         -->
         <RouterLink :to="{ name: 'recipe-list' }" class="app-title">Recipe Box</RouterLink>
       </v-app-bar-title>
 
       <!--
-        【@p4.5】v-btn の to プロパティ。内部で RouterLink になるので、
-        現在地の強調（active-class 相当）も Vuetify が面倒を見てくれる。
+        【@p5】アプリバーから「レシピを追加」を外した
+        追加はモーダルになり、モーダルは一覧画面が持っている。
+        アプリバーから開こうとすると「どの画面にいても使える共有の
+        モーダル」が必要になり、そのためだけに状態を全体へ持ち上げることになる。
+        追加ボタンは一覧画面にあれば足りるので、ここは画面の行き来だけに絞った。
       -->
-      <v-btn :to="{ name: 'recipe-create' }" variant="outlined" size="small" class="me-4">
-        レシピを追加
-      </v-btn>
+      <v-btn :to="{ name: 'recipe-list' }" variant="text" class="me-2">レシピ</v-btn>
     </v-app-bar>
 
     <v-main>
       <v-container>
         <!--
-          【Vue機能 / Sec13 / @p0】RouterView
-          今の URL に対応するコンポーネントがここに描画される。
-          対応関係は router/index.js の routes で定義している。
-          TODO(p5): ここを <KeepAlive> で包み、一覧の状態を保持できるようにする
+          【Vue機能 / Sec13 / @p5】<RouterView> のスコープ付き slot
+          v-slot="{ Component }" と書くと、「今の URL に対応する
+          コンポーネント」を受け取れる。受け取ったものを自分で
+          <component :is> に渡すので、間に <KeepAlive> を挟める。
+
+          【Vue機能 / Sec9 / @p5】<KeepAlive>
+          包んだコンポーネントを、画面から消えても**破棄せずに残す**。
+          一覧 → 詳細 → 戻る としたとき、検索キーワードや
+          スクロール位置が復元される。
+          【なぜ include で絞るのか】全部残すとメモリを食い続けるうえ、
+            「開くたびに最新を取りに行ってほしい」画面まで止まってしまう。
+            残したいものだけを名前で指定する。
+          【落とし穴】include に書く名前は**コンポーネント名**。
+            <script setup> ではファイル名から推論されるので、
+            ファイル名を変えると静かに効かなくなる。
+          【実験】include を外して一覧 → 詳細 → 戻る をすると、
+            検索キーワードが消えるのが分かる。
+          TODO(p6): 献立カレンダーも include に加えるか、実際に使って判断する
         -->
-        <RouterView />
+        <RouterView v-slot="{ Component }">
+          <KeepAlive :include="['RecipeListView']">
+            <component :is="Component" />
+          </KeepAlive>
+        </RouterView>
       </v-container>
     </v-main>
   </v-app>

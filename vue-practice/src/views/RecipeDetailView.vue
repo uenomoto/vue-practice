@@ -22,6 +22,7 @@ import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import BaseDifficultyMeter from '@/components/base/BaseDifficultyMeter.vue'
+import RecipeFormDialog from '@/components/recipe/RecipeFormDialog.vue'
 import { useFavoriteStore } from '@/stores/favorites'
 import { useRecipeStore } from '@/stores/recipes'
 import { formatAmount, formatMinutes } from '@/utils/format'
@@ -77,6 +78,9 @@ const scaledIngredients = computed(() => {
 
 // 元のレシピと人数が違うときだけ「◯人前に換算中」と出す
 const isScaled = computed(() => servings.value !== recipe.value?.servings)
+
+// 【@p5】編集モーダルの開閉。ページ遷移をやめてここで持つ
+const isEditOpen = ref(false)
 
 const isDeleting = ref(false)
 const deleteError = ref('')
@@ -150,13 +154,8 @@ async function handleDelete() {
           {{ favoriteStore.has(recipe.id) ? 'お気に入り' : 'お気に入りに追加' }}
         </v-btn>
 
-        <v-btn
-          :to="{ name: 'recipe-edit', params: { id: recipe.id } }"
-          color="primary"
-          prepend-icon="mdi-pencil"
-        >
-          編集
-        </v-btn>
+        <!-- 【@p5】遷移ではなくモーダルを開く -->
+        <v-btn color="primary" prepend-icon="mdi-pencil" @click="isEditOpen = true"> 編集 </v-btn>
 
         <v-btn
           variant="text"
@@ -240,6 +239,12 @@ async function handleDelete() {
     >
       {{ recipe.note }}
     </v-alert>
+
+    <!--
+      編集モーダル。:recipe を渡すので「編集」モードになる。
+      保存後はストアが更新され、この画面の computed も自動で追従する。
+    -->
+    <RecipeFormDialog v-model="isEditOpen" :recipe="recipe" />
   </div>
 </template>
 

@@ -106,60 +106,65 @@ function handleSubmit() {
     submit の既定動作（ページ遷移）を止める。
     JS 側で event.preventDefault() を書かずに済む。
   -->
+  <!--
+    【@p5】ここに <v-card> を置かない
+    このフォームは RecipeFormDialog の <v-card-text> の中に入る。
+    カードを二重にすると枠線と余白が重なって見た目が濁る。
+    「器を用意するのは呼び出し側の仕事」と割り切っている。
+  -->
   <v-form @submit.prevent="handleSubmit">
-    <v-card variant="outlined" class="pa-4">
-      <!--
+    <!--
         【Vue機能 / Sec10 / @p3】修飾子 .trim
         前後の空白を落としてから代入する。
       -->
-      <v-text-field v-model.trim="form.title" label="レシピ名" autofocus required />
+    <v-text-field v-model.trim="form.title" label="レシピ名" autofocus required />
 
-      <v-row dense>
-        <v-col cols="12" sm="4">
-          <v-select v-model="form.categoryId" :items="categoryItems" label="カテゴリ" />
-        </v-col>
+    <v-row dense>
+      <v-col cols="12" sm="4">
+        <v-select v-model="form.categoryId" :items="categoryItems" label="カテゴリ" />
+      </v-col>
 
-        <v-col cols="6" sm="4">
-          <!--
+      <v-col cols="6" sm="4">
+        <!--
             【Vue機能 / Sec10 / @p3】修飾子 .number
             type="number" の値は文字列。.number が数値に変換する。
             【なぜ重要か】人数は分量の換算に使う。文字列のままだと
             「"4" / "2"」のような計算になり、意図しない結果になる。
           -->
-          <v-text-field
-            v-model.number="form.servings"
-            label="何人前"
-            type="number"
-            min="1"
-            max="20"
-          />
-        </v-col>
+        <v-text-field
+          v-model.number="form.servings"
+          label="何人前"
+          type="number"
+          min="1"
+          max="20"
+        />
+      </v-col>
 
-        <v-col cols="6" sm="4">
-          <v-text-field
-            v-model.number="form.cookingMinutes"
-            label="調理時間（分）"
-            type="number"
-            min="1"
-            max="600"
-          />
-        </v-col>
-      </v-row>
+      <v-col cols="6" sm="4">
+        <v-text-field
+          v-model.number="form.cookingMinutes"
+          label="調理時間（分）"
+          type="number"
+          min="1"
+          max="600"
+        />
+      </v-col>
+    </v-row>
 
-      <!--
+    <!--
         v-radio-group の v-model は「選ばれた選択肢の :value」を受け取る。
         チェックボックスと違い、集まり全体で1つの値になる。
       -->
-      <v-radio-group v-model.number="form.difficulty" label="難易度" inline density="compact">
-        <v-radio
-          v-for="item in difficultyItems"
-          :key="item.value"
-          :label="item.label"
-          :value="item.value"
-        />
-      </v-radio-group>
+    <v-radio-group v-model.number="form.difficulty" label="難易度" inline density="compact">
+      <v-radio
+        v-for="item in difficultyItems"
+        :key="item.value"
+        :label="item.label"
+        :value="item.value"
+      />
+    </v-radio-group>
 
-      <!--
+    <!--
         【Vue機能 / Sec10 / @p3】修飾子 .lazy
         既定の v-model は input イベント（1文字ごと）で同期する。
         .lazy は change イベント（フォーカスが外れたとき）に変わる。
@@ -167,24 +172,23 @@ function handleSubmit() {
         【実験】.lazy を外して、上の「未保存の変更があります」が
           どのタイミングで出るか比べてみる。
       -->
-      <v-textarea
-        v-model.lazy="form.description"
-        label="説明"
-        placeholder="どんな料理か一言で"
-        rows="3"
-      />
+    <v-textarea
+      v-model.lazy="form.description"
+      label="説明"
+      placeholder="どんな料理か一言で"
+      rows="3"
+    />
 
-      <v-divider class="my-4" />
+    <v-divider class="my-4" />
 
-      <!-- 配列に対する v-model。中身は IngredientEditor の defineModel -->
-      <IngredientEditor v-model="form.ingredients" />
+    <!-- 配列に対する v-model。中身は IngredientEditor の defineModel -->
+    <IngredientEditor v-model="form.ingredients" />
 
-      <v-card-actions class="px-0 pt-4">
-        <v-btn type="submit" color="primary" :disabled="!canSubmit" :loading="saving">
-          {{ submitLabel }}
-        </v-btn>
-        <v-btn variant="text" :disabled="saving" @click="emit('cancel')">キャンセル</v-btn>
-      </v-card-actions>
-    </v-card>
+    <v-card-actions class="px-0 pt-4">
+      <v-btn type="submit" color="primary" :disabled="!canSubmit" :loading="saving">
+        {{ submitLabel }}
+      </v-btn>
+      <v-btn variant="text" :disabled="saving" @click="emit('cancel')">キャンセル</v-btn>
+    </v-card-actions>
   </v-form>
 </template>

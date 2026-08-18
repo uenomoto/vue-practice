@@ -37,20 +37,16 @@ const router = createRouter({
       meta: { title: 'レシピ一覧' },
     },
 
-    {
-      // 【落とし穴 / @p3】/recipes/new と /recipes/:id の順序
-      //   vue-router は「静的な文字列のほうが具体的」と点数付けするので
-      //   new が優先される。とはいえ読む人が不安になるので上に書いておく。
-      path: '/recipes/new',
-      name: 'recipe-create',
-      // 【Vue機能 / Sec13 / @p3】遅延読み込み（ルート単位のコード分割）
-      // 【実験】DevTools の Network を開いたまま「レシピを追加」を押すと、
-      //   その瞬間に新しい .js が読み込まれるのが見える。
-      component: () => import('@/views/RecipeEditView.vue'),
-      meta: { title: 'レシピを追加' },
-      beforeEnter: ensureRecipesLoaded,
-    },
-
+    /**
+     * 【@p5】/recipes/new と /recipes/:id/edit は削除した
+     *   追加・編集をモーダルにしたため、専用の URL が要らなくなった。
+     * 【何を失ったか】ルート単位の遅延読み込みと onBeforeRouteLeave。
+     *   前者は RecipeFormDialog.vue の defineAsyncComponent で、
+     *   後者は同ファイルの「閉じる操作の横取り」で埋め合わせている。
+     * 【判断の目安】URL で共有したい／ブラウザの戻るで戻りたい状態なら
+     *   ルートにする。一時的な操作ならモーダルでよい。
+     *   レシピ詳細は共有したいのでルートのまま残している。
+     */
     {
       // 【Vue機能 / Sec13 / @p3】動的ルート。route.params.id で取り出せる
       path: '/recipes/:id',
@@ -61,15 +57,6 @@ const router = createRouter({
       //   ルーターに依存しなくなる。単体で再利用でき、テストも楽になる。
       props: true,
       meta: { title: 'レシピ詳細' },
-      beforeEnter: requireRecipe,
-    },
-
-    {
-      path: '/recipes/:id/edit',
-      name: 'recipe-edit',
-      component: () => import('@/views/RecipeEditView.vue'),
-      props: true,
-      meta: { title: 'レシピを編集' },
       beforeEnter: requireRecipe,
     },
 

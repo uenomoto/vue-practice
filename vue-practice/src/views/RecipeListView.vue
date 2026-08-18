@@ -22,6 +22,7 @@ import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
 
 import RecipeCard from '@/components/recipe/RecipeCard.vue'
+import RecipeFormDialog from '@/components/recipe/RecipeFormDialog.vue'
 import RecipeFilterBar from '@/components/recipe/RecipeFilterBar.vue'
 import RecipeList from '@/components/recipe/RecipeList.vue'
 import RecipeStats from '@/components/recipe/RecipeStats.vue'
@@ -61,6 +62,9 @@ const { keyword, filters, recentKeywords, hasActiveFilter, filteredRecipes, rese
 
 // フィルタパネルの開閉。v-show で使う（Sec4 / @p1）
 const isFilterOpen = ref(true)
+
+// 【@p5】レシピ追加モーダルの開閉。ページ遷移をやめてここで持つ
+const isFormOpen = ref(false)
 
 const stats = computed(() => {
   const list = filteredRecipes.value
@@ -119,8 +123,12 @@ function openRecipe(id) {
         </p>
       </div>
 
-      <!-- 【@p4.5】v-btn の to プロパティ。内部で RouterLink になる -->
-      <v-btn :to="{ name: 'recipe-create' }" color="primary" prepend-icon="mdi-plus">
+      <!--
+        【@p5】遷移ではなくモーダルを開く
+        Phase 4.5 までは :to="{ name: 'recipe-create' }" で画面を移していた。
+        一覧を見ながら追加できるほうが自然なので、モーダルに変えた。
+      -->
+      <v-btn color="primary" prepend-icon="mdi-plus" @click="isFormOpen = true">
         レシピを追加
       </v-btn>
     </header>
@@ -202,6 +210,12 @@ function openRecipe(id) {
         </template>
       </RecipeList>
     </template>
+
+    <!--
+      追加モーダル。:recipe を渡さないので「新規作成」モードになる。
+      保存が終わるとストアが更新され、一覧は computed 経由で自動的に追従する。
+    -->
+    <RecipeFormDialog v-model="isFormOpen" />
   </div>
 </template>
 
