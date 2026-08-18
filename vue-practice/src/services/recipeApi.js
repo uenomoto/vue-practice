@@ -9,6 +9,9 @@
  *    ・ async / await と、失敗したときの扱い
  *    ・ PUT と PATCH の違い
  *
+ *  【@p6】共通の fetch 処理は services/http.js に切り出した。
+ *    献立（menuApi.js）でも同じ書き方が必要になったため。
+ *
  *  【なぜ通信をここに集めるのか】
  *    コンポーネントから直接 fetch を書くと、URL やヘッダの書き方が
  *    画面ごとにばらける。将来 json-server から AWS Lambda に
@@ -17,58 +20,7 @@
  *    → docs/api-contract.md に「どんな JSON をやりとりするか」を書いてある。
  * ============================================================
  */
-import { API_BASE_URL } from './config'
-
-/**
- * 通信が失敗したことを表すエラー。
- *
- * 【なぜ独自のエラークラスを作るのか】
- *   ただの Error だと「何が起きたか」の情報が文字列しか残らない。
- *   status を持たせておくと、呼び出し側で「404 なら未検出として扱い、
- *   500 なら再試行を促す」といった判断ができる。
- */
-export class ApiError extends Error {
-  constructor(message, status) {
-    super(message)
-    this.name = 'ApiError'
-    this.status = status
-  }
-}
-
-/**
- * fetch の共通処理。
- *
- * 【落とし穴 / 最重要 / @p4】fetch は 404 や 500 でも例外を投げない
- *   fetch が reject するのは「そもそも通信できなかった」ときだけ。
- *   サーバーがエラーを返した場合は正常に resolve するので、
- *   response.ok を自分で確認しないとエラーを見逃す。
- *   axios が自動で投げてくれるのとはここが違う。
- */
-async function request(path, options = {}) {
-  let response
-
-  try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
-      headers: { 'Content-Type': 'application/json' },
-      ...options,
-    })
-  } catch {
-    // ネットワークに届かなかった場合（json-server を起動し忘れた等）
-    throw new ApiError(
-      'サーバーに接続できませんでした。`npm run dev:all` で json-server が起動しているか確認してください。',
-      0,
-    )
-  }
-
-  if (!response.ok) {
-    throw new ApiError(`サーバーがエラーを返しました（${response.status}）`, response.status)
-  }
-
-  // 204 No Content（DELETE の応答など）は本文が無いので JSON にできない
-  if (response.status === 204) return null
-
-  return response.json()
-}
+import { request } from './http'
 
 /**
  * 【比較 / @p4】PUT と PATCH の違い

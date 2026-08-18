@@ -694,5 +694,61 @@
       "icon": "mdi-silverware-fork-knife"
     }
   ],
+  "menuEntries": [
+    {
+      "id": "m1",
+      "date": "2026-08-18",
+      "meal": "dinner",
+      "recipeId": "r1",
+      "servings": 4,
+      "createdAt": "2026-08-18T08:34:27.351Z",
+      "updatedAt": "2026-08-18T08:34:27.351Z"
+    },
+    {
+      "id": "m2",
+      "date": "2026-08-18",
+      "meal": "breakfast",
+      "recipeId": "r2",
+      "servings": 2,
+      "createdAt": "2026-08-18T08:34:27.351Z",
+      "updatedAt": "2026-08-18T08:34:27.351Z"
+    },
+    {
+      "id": "m3",
+      "date": "2026-08-19",
+      "meal": "dinner",
+      "recipeId": "r5",
+      "servings": 3,
+      "createdAt": "2026-08-18T08:34:27.351Z",
+      "updatedAt": "2026-08-18T08:34:27.351Z"
+    },
+    {
+      "id": "m4",
+      "date": "2026-08-20",
+      "meal": "lunch",
+      "recipeId": "r3",
+      "servings": 2,
+      "createdAt": "2026-08-18T08:34:27.351Z",
+      "updatedAt": "2026-08-18T08:34:27.351Z"
+    },
+    {
+      "id": "m5",
+      "date": "2026-08-21",
+      "meal": "dinner",
+      "recipeId": "r8",
+      "servings": 4,
+      "createdAt": "2026-08-18T08:34:27.351Z",
+      "updatedAt": "2026-08-18T08:34:27.351Z"
+    },
+    {
+      "id": "m6",
+      "date": "2026-08-16",
+      "meal": "dinner",
+      "recipeId": "r6",
+      "servings": 4,
+      "createdAt": "2026-08-18T08:34:27.351Z",
+      "updatedAt": "2026-08-18T08:34:27.351Z"
+    }
+  ],
   "$schema": "./node_modules/json-server/schema.json"
 }

@@ -34,13 +34,26 @@ import { RouterLink, RouterView } from 'vue-router'
       </v-app-bar-title>
 
       <!--
-        【@p5】アプリバーから「レシピを追加」を外した
-        追加はモーダルになり、モーダルは一覧画面が持っている。
-        アプリバーから開こうとすると「どの画面にいても使える共有の
-        モーダル」が必要になり、そのためだけに状態を全体へ持ち上げることになる。
-        追加ボタンは一覧画面にあれば足りるので、ここは画面の行き来だけに絞った。
+        【@p5】アプリバーは「画面の行き来」だけに絞っている
+        「レシピを追加」はモーダルになり、モーダルは一覧画面が持っている。
+        アプリバーから開こうとすると「どの画面にいても使える共有のモーダル」が
+        必要になり、そのためだけに状態を全体へ持ち上げることになる。
+        追加ボタンは一覧画面にあれば足りる、と判断した。
+
+        【@p6】v-btn の to は内部で RouterLink になる。
+        現在地のときに自動で強調されるので、active-class を書かなくてよい。
       -->
-      <v-btn :to="{ name: 'recipe-list' }" variant="text" class="me-2">レシピ</v-btn>
+      <v-btn :to="{ name: 'recipe-list' }" variant="text" prepend-icon="mdi-book-open-variant">
+        レシピ
+      </v-btn>
+      <v-btn
+        :to="{ name: 'menu-calendar' }"
+        variant="text"
+        prepend-icon="mdi-calendar"
+        class="me-2"
+      >
+        献立
+      </v-btn>
     </v-app-bar>
 
     <v-main>
@@ -63,7 +76,10 @@ import { RouterLink, RouterView } from 'vue-router'
             ファイル名を変えると静かに効かなくなる。
           【実験】include を外して一覧 → 詳細 → 戻る をすると、
             検索キーワードが消えるのが分かる。
-          TODO(p6): 献立カレンダーも include に加えるか、実際に使って判断する
+          【@p6 の判断】献立カレンダーは include に**入れない**。
+            開くたびに最新の献立を取り直したいので、
+            毎回マウントされるほうが都合がよい。
+            「状態を保ちたい画面」だけを残す、という基準で選ぶ。
         -->
         <RouterView v-slot="{ Component }">
           <KeepAlive :include="['RecipeListView']">

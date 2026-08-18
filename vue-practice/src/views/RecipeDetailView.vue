@@ -24,6 +24,7 @@ import { useRouter } from 'vue-router'
 import BaseDifficultyMeter from '@/components/base/BaseDifficultyMeter.vue'
 import RecipeFormDialog from '@/components/recipe/RecipeFormDialog.vue'
 import { useFavoriteStore } from '@/stores/favorites'
+import { useMenuStore } from '@/stores/menu'
 import { useRecipeStore } from '@/stores/recipes'
 import { formatAmount, formatMinutes } from '@/utils/format'
 import { scaleAmount } from '@/utils/scale'
@@ -46,6 +47,7 @@ const router = useRouter()
 
 const recipeStore = useRecipeStore()
 const favoriteStore = useFavoriteStore()
+const menuStore = useMenuStore()
 
 // ルーターの beforeEnter が読み込みの完了を待ってから通しているので、
 // ここに来た時点でレシピは揃っている（@p4 で非同期ガードにした）
@@ -99,8 +101,12 @@ async function handleDelete() {
 
   try {
     await recipeStore.remove(props.id)
-    // レシピが消えたら、お気に入りからも取り除く（ストア間の連携）
+
+    // 【@p6】レシピが消えたら、それを参照していたものも片付ける（ストア間の連携）
+    // 【なぜ必要か】献立は recipeId しか持たない。元のレシピが消えると
+    //   参照先の無い献立が残り、カレンダーに空欄が出る。
     favoriteStore.forget(props.id)
+    await menuStore.removeByRecipe(props.id)
     router.push({ name: 'recipe-list' })
   } catch (e) {
     deleteError.value = e.message

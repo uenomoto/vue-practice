@@ -73,6 +73,32 @@
 
 ### `DELETE /recipes/:id`
 
+### `GET /menuEntries`   @phase 6
+
+献立の全件。1件＝「ある日の、ある枠（朝/昼/夕）の1レシピ」。
+
+```jsonc
+[
+  {
+    "id": "m1",
+    "date": "2026-08-18",     // YYYY-MM-DD。**ISO datetime にしない**（後述）
+    "meal": "dinner",         // breakfast | lunch | dinner
+    "recipeId": "r1",         // recipes.id への参照
+    "servings": 4,            // 何人前で作るか
+    "createdAt": "2026-08-10T09:00:00.000Z",
+    "updatedAt": "2026-08-10T09:00:00.000Z"
+  }
+]
+```
+
+### `POST /menuEntries` / `PUT /menuEntries/:id` / `DELETE /menuEntries/:id`
+
+**`(date, meal)` の組で1件まで**、という制約をクライアント側で守っている。
+同じ枠に既存があれば `PUT`（差し替え）、無ければ `POST`（新規）を選ぶ。
+
+> `DELETE + POST` にしない理由: id が変わってしまう。
+> 「同じ枠は同じ id のまま中身だけ変わる」と考えるほうが素直。
+
 ### `GET /categories`
 
 ```jsonc
@@ -93,9 +119,22 @@
   `recipe.id === route.params.id` が `false` になる古典的なバグを踏む
 - Postgres 移行時も `text` / `uuid` にそのまま載る
 
-### 2. 日時は ISO 8601 の UTC 文字列
+### 2. 日時は用途で2種類を使い分ける   @phase 6 で追記
 
-`"2026-05-02T09:00:00.000Z"`。Postgres の `timestamptz` にそのまま入る。
+| 用途 | 形式 | 例 | Postgres |
+|---|---|---|---|
+| **瞬間**（登録した時刻など） | ISO 8601 / UTC | `"2026-05-02T09:00:00.000Z"` | `timestamptz` |
+| **カレンダー上の日付**（献立の日） | `YYYY-MM-DD` | `"2026-08-18"` | `date` |
+
+**献立の `date` を ISO datetime にしてはいけない。**
+「8月18日の夕食」はカレンダー上の日付であって、時刻を持つ瞬間ではない。
+ISO datetime にすると、日本時間の 0:00 を UTC へ直したとき
+`"2026-08-17T15:00:00Z"` となり、**前日として保存される**。
+この混在が「1日ずれる」バグの正体。最初から時刻を持たない形式にしておけば起きない。
+
+> 変換は `src/utils/date.js` の1か所に閉じ込めてある。
+> `new Date("2026-08-18")` は UTC 解釈になる、`toISOString()` は UTC に倒す、
+> といった罠も同ファイルに解説つきで書いてある。
 
 ### 3. `ingredients` / `steps` は入れ子で返す
 

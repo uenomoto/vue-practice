@@ -61,6 +61,15 @@ const router = createRouter({
     },
 
     {
+      // 【@p6】献立カレンダー。データ取得は画面側の onMounted で行うので
+      //   ここにガードは要らない（存在チェックする対象が無いため）
+      path: '/menu',
+      name: 'menu-calendar',
+      component: () => import('@/views/MenuCalendarView.vue'),
+      meta: { title: '献立カレンダー' },
+    },
+
+    {
       // 【Vue機能 / Sec13 / @p3】catch-all（どのルートにも当たらなかったとき）
       path: '/:pathMatch(.*)*',
       name: 'not-found',
