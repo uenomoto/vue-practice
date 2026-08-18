@@ -34,7 +34,9 @@ const route = useRoute()
 
     <p class="not-found__hint">レシピが削除されたか、URL が間違っている可能性があります。</p>
 
-    <RouterLink :to="{ name: 'recipe-list' }" class="btn">レシピ一覧へ</RouterLink>
+    <v-btn :to="{ name: 'recipe-list' }" color="primary" prepend-icon="mdi-format-list-bulleted">
+      レシピ一覧へ
+    </v-btn>
   </div>
 </template>
 
@@ -68,10 +70,5 @@ const route = useRoute()
   margin: 0 0 0.5rem;
   font-size: 0.9rem;
   opacity: 0.75;
-}
-
-/* RouterLink は <a> になるので、ボタンに見せるための調整 */
-.not-found a.btn {
-  text-decoration: none;
 }
 </style>

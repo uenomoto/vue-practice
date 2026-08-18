@@ -122,27 +122,38 @@ function handleCancel() {
 </script>
 
 <template>
-  <div class="edit-view">
-    <RouterLink :to="{ name: 'recipe-list' }" class="edit-view__back">← 一覧へ戻る</RouterLink>
+  <div class="edit-view d-flex flex-column ga-4">
+    <div>
+      <v-btn
+        :to="{ name: 'recipe-list' }"
+        variant="text"
+        size="small"
+        prepend-icon="mdi-arrow-left"
+      >
+        一覧へ戻る
+      </v-btn>
+    </div>
 
-    <header class="edit-view__head">
+    <div class="d-flex flex-wrap align-baseline ga-4">
       <h1 class="text-h4">{{ isEdit ? 'レシピを編集' : 'レシピを追加' }}</h1>
 
-      <span v-if="isSaving" class="edit-view__status">保存中…</span>
-      <span v-else-if="isDirty" class="edit-view__status edit-view__status--dirty">
+      <!-- 未保存の目印。RecipeForm の dirty-change で更新される -->
+      <v-chip v-if="isSaving" size="small" variant="tonal">保存中…</v-chip>
+      <v-chip v-else-if="isDirty" size="small" variant="tonal" color="warning">
         未保存の変更があります
-      </span>
-    </header>
+      </v-chip>
+    </div>
 
-    <p v-if="saveError" class="edit-view__error">
-      保存できませんでした: {{ saveError }}<br />
+    <v-alert v-if="saveError" type="error" variant="tonal" title="保存できませんでした">
+      {{ saveError }}<br />
       入力内容はそのまま残っています。もう一度お試しください。
-    </p>
+    </v-alert>
 
     <RecipeForm
       v-if="original"
       :recipe="original"
       :categories="categories"
+      :saving="isSaving"
       :submit-label="isEdit ? '変更を保存' : '追加する'"
       @submit="handleSubmit"
       @cancel="handleCancel"
@@ -153,40 +164,6 @@ function handleCancel() {
 
 <style scoped>
 .edit-view {
-  display: flex;
-  flex-direction: column;
-  gap: 1.1rem;
   max-width: 46rem;
-}
-
-.edit-view__back {
-  align-self: flex-start;
-  font-size: 0.88rem;
-}
-
-.edit-view__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.9rem;
-}
-
-.edit-view__status {
-  font-size: 0.8rem;
-  opacity: 0.8;
-}
-
-.edit-view__status--dirty {
-  color: rgb(var(--v-theme-warning));
-  opacity: 1;
-}
-
-.edit-view__error {
-  margin: 0;
-  padding: 0.7rem 1rem;
-  border: 1px solid rgb(var(--v-theme-error));
-  border-radius: 4px;
-  color: rgb(var(--v-theme-error));
-  font-size: 0.88rem;
 }
 </style>

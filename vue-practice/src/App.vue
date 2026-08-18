@@ -36,12 +36,12 @@ import { RouterView } from 'vue-router'
       </v-app-bar-title>
 
       <!--
-        【@p3】active-class は「今このルートにいる」ときに付くクラス。
-        RouterLink が自動で付けてくれるので、現在地の強調に使える。
+        【@p4.5】v-btn の to プロパティ。内部で RouterLink になるので、
+        現在地の強調（active-class 相当）も Vuetify が面倒を見てくれる。
       -->
-      <RouterLink :to="{ name: 'recipe-create' }" class="app-nav" active-class="app-nav--active">
+      <v-btn :to="{ name: 'recipe-create' }" variant="outlined" size="small" class="me-4">
         レシピを追加
-      </RouterLink>
+      </v-btn>
     </v-app-bar>
 
     <v-main>
@@ -59,24 +59,9 @@ import { RouterView } from 'vue-router'
 </template>
 
 <style scoped>
-/* app-bar の中のリンクは、地の色に合わせて下線なしにする */
-.app-title,
-.app-nav {
+/* app-bar の中のアプリ名リンクは、地の色に合わせて下線なしにする */
+.app-title {
   color: inherit;
   text-decoration: none;
-}
-
-.app-nav {
-  margin-inline-end: 1rem;
-  font-size: 0.9rem;
-  padding: 0.35rem 0.7rem;
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  border-radius: 4px;
-}
-
-/* RouterLink が現在地に自動で付けるクラス */
-.app-nav--active {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: transparent;
 }
 </style>

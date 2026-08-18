@@ -1,27 +1,29 @@
 <script setup>
 /**
  * ============================================================
- *  RecipeCard.vue  /  @phase 2
+ *  RecipeCard.vue  /  @phase 4.5（Vuetify 全面採用）
  * ------------------------------------------------------------
  *  レシピ1件をカードで表示する。
  *
  *  【このファイルで学ぶこと】
  *    Sec6 : props のバリデーション（type / required / validator）
  *    Sec6 : defineEmits によるカスタムイベント
- *    Sec3 : class バインディング、イベント修飾子 .stop
+ *    Sec3 : イベント修飾子 .stop
  *    Sec4 : v-if、ネストした v-for、<template v-for>
- *    Sec5 : scoped CSS
  *
- *  【責務の境界】← ここがコンポーネント分割の肝
+ *  【Phase 4.5 で何が変わったか】
+ *    自作の BaseCard / BaseBadge を経由せず、v-card / v-chip を直接使う。
+ *    props と emit の設計は**まったく変わっていない**。
+ *    「見た目をどう作るか」と「データをどう受け渡すか」は別の問題で、
+ *    UI ライブラリを変えても後者は影響を受けない、という実例になっている。
+ *
+ *  【責務の境界】← コンポーネント分割の肝（Phase 2 から不変）
  *    ・データを取りに行かない（親から props で受け取るだけ）
- *    ・お気に入りの状態を**自分では持たない**。押されたことを emit するだけ
- *    → 「表示に徹するコンポーネント（presentational component）」。
- *       状態を持たないので、どこに置いても同じように動き、
- *       テストするときも props を渡すだけで済む。
+ *    ・お気に入りの状態を自分では持たない。押されたことを emit するだけ
+ *    → 「表示に徹するコンポーネント」。状態を持たないので、
+ *       どこに置いても同じように動き、テストは props を渡すだけで済む。
  * ============================================================
  */
-import BaseBadge from '@/components/base/BaseBadge.vue'
-import BaseCard from '@/components/base/BaseCard.vue'
 import BaseDifficultyMeter from '@/components/base/BaseDifficultyMeter.vue'
 import { formatMinutes } from '@/utils/format'
 
@@ -30,8 +32,7 @@ import { formatMinutes } from '@/utils/format'
 //   値がどこで変わったのか追えなくなる。変更は必ず親に依頼する（emit）。
 // 【落とし穴】props.recipe.title = '...' と書くと**動いてしまう**。
 //   オブジェクトの中身までは Vue が止めてくれないため。
-//   動くからこそ危ない。データの流れが壊れるので絶対にやらないこと。
-//   （props 自体の再代入 props.recipe = {} は警告が出る）
+//   動くからこそ危ない。（props 自体の再代入は警告が出る）
 defineProps({
   recipe: {
     type: Object,
@@ -53,11 +54,8 @@ defineProps({
 // 【なぜイベント名をケバブケースにするのか】
 //   HTML の属性は大文字小文字を区別しないため、テンプレート上では
 //   @toggle-favorite のように書くのが確実。
-// 【比較】配列構文 ['toggle-favorite'] でも書けるが、オブジェクト構文にすると
-//   引数の検証関数を書けて、「何を渡すイベントなのか」が宣言として残る。
-// 【@p3】Phase 2 の toggle-expand（手順の開閉）は open に置き換えた。
-//   手順の表示は詳細画面（/recipes/:id）の仕事になったため。
-//   カードは「開いてほしい」と伝えるだけで、遷移そのものは親に任せる。
+// 【比較】配列構文でも書けるが、オブジェクト構文にすると引数の検証関数を
+//   書けて、「何を渡すイベントなのか」が宣言として残る。
 // 【なぜ RouterLink を中に置かないのか】そうするとこのカードが
 //   ルーターに依存し、一覧以外の場所で使い回しにくくなる。
 const emit = defineEmits({
@@ -68,21 +66,22 @@ const emit = defineEmits({
 
 <template>
   <!--
-    【Vue機能 / Sec5 / @p2】フォールスルー属性
-    ここで付けた class="recipe-card" と @click は BaseCard の props では
-    ないので、フォールスルー属性として BaseCard に渡り、
-    その中の v-bind="$attrs" 経由で <v-card> の DOM に届く。
-    【実験】DevTools の Elements で、v-card の要素に
-            class="recipe-card ..." が付いているのを確認する。
+    【@p4.5】v-card を直接使う
+    hover で影が付き、@click があると自動でリンク風の見た目になる。
+    height="100%" はグリッドの中で高さを揃えるため。
   -->
-  <BaseCard
-    class="recipe-card"
+  <v-card
+    variant="outlined"
+    hover
+    height="100%"
+    class="d-flex flex-column"
     :class="{ 'recipe-card--favorite': favorite }"
     @click="emit('open', recipe.id)"
   >
-    <!-- 【Vue機能 / Sec9 / @p2】名前付き slot に差し込む（#header は v-slot:header の略） -->
-    <template #header>
-      <h2 class="recipe-card__title">{{ recipe.title }}</h2>
+    <v-card-item>
+      <template #title>
+        <span class="text-body-1 font-weight-medium">{{ recipe.title }}</span>
+      </template>
 
       <!--
         【Vue機能 / Sec3 / @p2】イベント修飾子 .stop
@@ -91,118 +90,67 @@ const emit = defineEmits({
         .stop はイベントの伝播（バブリング）を止める。
         【実験】.stop を消すと、★を押すたびに詳細へ遷移するのが分かる。
       -->
-      <button
-        type="button"
-        class="fav"
-        :class="{ 'fav--on': favorite }"
-        :aria-label="favorite ? 'お気に入りから外す' : 'お気に入りに追加'"
-        @click.stop="emit('toggle-favorite', recipe.id)"
-      >
-        {{ favorite ? '★' : '☆' }}
-      </button>
-    </template>
-
-    <p class="recipe-card__meta">
-      <BaseBadge :label="categoryName" />
-      <span>{{ formatMinutes(recipe.cookingMinutes) }}</span>
-      <span>{{ recipe.servings }}人前</span>
-    </p>
-
-    <BaseDifficultyMeter :level="recipe.difficulty" />
-
-    <p v-if="recipe.description" class="recipe-card__desc">{{ recipe.description }}</p>
-
-    <p v-if="recipe.tags.length > 0" class="tags">
-      <!-- ネストした v-for（親がレシピを回した中で、さらにタグを回す） -->
-      <span v-for="tag in recipe.tags" :key="tag" class="tag">{{ tag }}</span>
-    </p>
-
-    <p v-if="recipe.ingredients.length > 0" class="ingredients">
-      材料 {{ recipe.ingredients.length }} 品目 ——
-      <!--
-        【Vue機能 / Sec4 / @p2】<template v-for>
-        <span> などの余計な要素を1つも増やさずに繰り返したいときに使う。
-        :key は <template> 自身に付けるのが Vue 3 のルール
-        （中の要素に付けるのではない）。
-        【なぜ区切りを「前」に置くのか】各要素の後ろに「、」を出すと
-        最後にも余ってしまう。先頭以外の前に置けば末尾が汚れない。
-      -->
-      <template v-for="(ingredient, index) in recipe.ingredients.slice(0, 3)" :key="ingredient.id">
-        <template v-if="index > 0">、</template>{{ ingredient.name }}
+      <template #append>
+        <v-btn
+          :icon="favorite ? 'mdi-star' : 'mdi-star-outline'"
+          :color="favorite ? 'amber-darken-2' : undefined"
+          variant="text"
+          density="comfortable"
+          :aria-label="favorite ? 'お気に入りから外す' : 'お気に入りに追加'"
+          @click.stop="emit('toggle-favorite', recipe.id)"
+        />
       </template>
-      <template v-if="recipe.ingredients.length > 3">ほか</template>
-    </p>
-  </BaseCard>
+    </v-card-item>
+
+    <v-card-text class="d-flex flex-column ga-2 pt-0">
+      <div class="d-flex flex-wrap align-center ga-2">
+        <!-- v-chip は自作の BaseBadge を置き換えたもの -->
+        <v-chip size="x-small" variant="tonal" color="primary">{{ categoryName }}</v-chip>
+        <span class="text-caption">{{ formatMinutes(recipe.cookingMinutes) }}</span>
+        <span class="text-caption">{{ recipe.servings }}人前</span>
+      </div>
+
+      <!-- 難易度メーターだけは自作のまま。理由はコンポーネント冒頭に記載 -->
+      <BaseDifficultyMeter :level="recipe.difficulty" />
+
+      <p v-if="recipe.description" class="text-body-2 mb-0">{{ recipe.description }}</p>
+
+      <div v-if="recipe.tags.length > 0" class="d-flex flex-wrap ga-1">
+        <!-- ネストした v-for（親がレシピを回した中で、さらにタグを回す） -->
+        <v-chip v-for="tag in recipe.tags" :key="tag" size="x-small" variant="outlined">
+          {{ tag }}
+        </v-chip>
+      </div>
+
+      <p v-if="recipe.ingredients.length > 0" class="text-caption text-medium-emphasis mb-0">
+        材料 {{ recipe.ingredients.length }} 品目 ——
+        <!--
+          【Vue機能 / Sec4 / @p2】<template v-for>
+          <span> などの余計な要素を1つも増やさずに繰り返したいときに使う。
+          :key は <template> 自身に付けるのが Vue 3 のルール。
+          【なぜ区切りを「前」に置くのか】各要素の後ろに「、」を出すと
+          最後にも余ってしまう。先頭以外の前に置けば末尾が汚れない。
+        -->
+        <template
+          v-for="(ingredient, index) in recipe.ingredients.slice(0, 3)"
+          :key="ingredient.id"
+        >
+          <template v-if="index > 0">、</template>{{ ingredient.name }}
+        </template>
+        <template v-if="recipe.ingredients.length > 3">ほか</template>
+      </p>
+    </v-card-text>
+  </v-card>
 </template>
 
 <style scoped>
 /**
- * 【落とし穴 / Sec5 / @p2】scoped CSS は「子コンポーネントの中」までは届かない
- *   .recipe-card は BaseCard に渡した class なので、BaseCard のルート要素
- *   （= v-card）には届く。ここまでは scoped でも当たる（ルート要素は例外）。
- *   しかし BaseCard の**内側**の .base-card__body などには当たらない。
- *   どうしても当てたいときは :deep(.base-card__body) を使う。
+ * 【@p4.5】Vuetify を使っても scoped CSS が不要になるわけではない
+ *   お気に入りの左枠線のような「このアプリ固有の表現」は
+ *   ユーティリティクラスでは表せない。こういう微調整は
+ *   scoped CSS で書くのが素直。
  */
-.recipe-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 1rem 1.1rem 1.15rem;
-  cursor: pointer;
-  border-left: 3px solid transparent;
-}
-
-/* class バインディングで付け外しされるクラス */
 .recipe-card--favorite {
-  border-left-color: rgb(var(--v-theme-primary));
-}
-
-.recipe-card__title {
-  font-size: 1.05rem;
-  line-height: 1.45;
-  margin: 0;
-}
-
-.recipe-card__meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem;
-  margin: 0;
-  font-size: 0.82rem;
-  opacity: 0.8;
-}
-
-.recipe-card__desc {
-  margin: 0;
-  font-size: 0.85rem;
-  opacity: 0.85;
-}
-
-.fav {
-  border: 0;
-  background: none;
-  font-size: 1.25rem;
-  line-height: 1;
-  cursor: pointer;
-  color: rgba(128, 128, 128, 0.7);
-  padding: 0.1rem 0.2rem;
-}
-
-.fav--on {
-  color: #e0a32e;
-}
-
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  margin: 0;
-}
-
-.ingredients {
-  margin: 0;
-  font-size: 0.78rem;
-  opacity: 0.75;
+  border-left: 3px solid rgb(var(--v-theme-primary));
 }
 </style>

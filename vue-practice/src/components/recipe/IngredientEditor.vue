@@ -1,19 +1,24 @@
 <script setup>
 /**
  * ============================================================
- *  IngredientEditor.vue  /  @phase 3
+ *  IngredientEditor.vue  /  @phase 4.5（Vuetify 全面採用）
  * ------------------------------------------------------------
  *  材料の行を追加・編集・削除する。
  *
  *  【このファイルで学ぶこと】
- *    Sec10 : 配列に対する v-model、修飾子 .trim / .number
- *    Sec4  : v-for で作った入力欄に v-model を繋ぐときの注意
  *    Sec10 : defineModel() を配列に対して使う
+ *    Sec4  : v-for で作った入力欄に v-model を繋ぐときの注意
  *
  *  【落とし穴 / @p3】v-for の中の v-model
  *    v-model="item.name" は書けるが、v-model="item" は書けない。
  *    v-for の変数はあくまで配列要素への参照で、そこへの再代入は
  *    配列に反映されない。オブジェクトの**プロパティ**を書き換える形にする。
+ *
+ *  【Phase 4.5 で消えた修飾子】
+ *    素の <input type="number"> は文字列を返すので v-model.number が要った。
+ *    v-text-field の type="number" も文字列を返すため、ここでは
+ *    **まだ .number が必要**。v-slider のように数値を返す
+ *    コンポーネントとの違いに注意する。
  * ============================================================
  */
 
@@ -24,10 +29,9 @@ const ingredients = defineModel({ type: Array, default: () => [] })
 
 /**
  * 【なぜ新しい配列を作って代入するのか】
- *   ingredients.value.push(...) でも動く（ref の中身が配列なので
- *   Vue は変化を検知できる）。ただし defineModel を通した値は
- *   「親の状態を借りているだけ」なので、親のオブジェクトを直接
- *   書き換えるより、新しい配列を代入して emit したほうが流れが読める。
+ *   ingredients.value.push(...) でも動くが、defineModel を通した値は
+ *   「親の状態を借りているだけ」。新しい配列を代入して emit したほうが
+ *   変更が親を経由することがはっきりし、流れが読める。
  */
 function addRow() {
   ingredients.value = [
@@ -43,107 +47,54 @@ function removeRow(id) {
 </script>
 
 <template>
-  <div class="ingredient-editor">
-    <div class="ingredient-editor__head">
-      <span class="field__label">材料</span>
-      <button type="button" class="btn btn--ghost" @click="addRow">＋ 行を追加</button>
+  <div>
+    <div class="d-flex align-center justify-space-between mb-2">
+      <span class="text-subtitle-2">材料</span>
+      <v-btn variant="text" size="small" prepend-icon="mdi-plus" @click="addRow">行を追加</v-btn>
     </div>
 
-    <p v-if="ingredients.length === 0" class="ingredient-editor__empty">
-      まだ材料がありません。「＋ 行を追加」から入力してください。
-    </p>
+    <v-alert v-if="ingredients.length === 0" type="info" variant="tonal" density="compact">
+      まだ材料がありません。「行を追加」から入力してください。
+    </v-alert>
 
-    <ul v-else class="ingredient-editor__rows">
-      <!--
-        【落とし穴 / Sec4 / @p3】:key に index を使わない
-          index を key にすると、行を削除したとき Vue が
-          「消えた行」ではなく「以降の行がずれた」と解釈する。
-          結果、入力中の値が別の行に残る。id を使えば起きない。
-        【実験】:key="index" に変えて2行入力し、1行目を削除すると
-          2行目の入力内容が1行目に残るのが確認できる。
-      -->
-      <li v-for="ingredient in ingredients" :key="ingredient.id" class="ingredient-editor__row">
-        <!-- .trim は前後の空白を落とす -->
-        <input v-model.trim="ingredient.name" type="text" placeholder="材料名" class="col-name" />
+    <!--
+      【落とし穴 / Sec4 / @p3】:key に index を使わない
+        index を key にすると、行を削除したとき Vue が
+        「消えた行」ではなく「以降の行がずれた」と解釈する。
+        結果、入力中の値が別の行に残る。id を使えば起きない。
+      【実験】:key="index" に変えて2行入力し、1行目を削除すると
+        2行目の入力内容が1行目に残るのが確認できる。
+    -->
+    <v-row v-for="ingredient in ingredients" :key="ingredient.id" dense align="center">
+      <v-col cols="12" sm="5">
+        <v-text-field v-model.trim="ingredient.name" label="材料名" hide-details />
+      </v-col>
 
-        <!-- .number は文字列を数値に変換する。分量の計算に必要 -->
-        <input
+      <v-col cols="5" sm="3">
+        <!-- v-text-field の type="number" も値は文字列。.number が要る -->
+        <v-text-field
           v-model.number="ingredient.amount"
+          label="分量"
           type="number"
           min="0"
           step="0.1"
-          class="col-amount"
+          hide-details
         />
+      </v-col>
 
-        <input v-model.trim="ingredient.unit" type="text" placeholder="単位" class="col-unit" />
+      <v-col cols="5" sm="3">
+        <v-text-field v-model.trim="ingredient.unit" label="単位" hide-details />
+      </v-col>
 
-        <button
-          type="button"
-          class="btn btn--ghost col-remove"
+      <v-col cols="2" sm="1" class="text-right">
+        <v-btn
+          icon="mdi-close"
+          variant="text"
+          density="comfortable"
           :aria-label="`${ingredient.name || 'この材料'}を削除`"
           @click="removeRow(ingredient.id)"
-        >
-          ×
-        </button>
-      </li>
-    </ul>
+        />
+      </v-col>
+    </v-row>
   </div>
 </template>
-
-<style scoped>
-.ingredient-editor {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.ingredient-editor__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.ingredient-editor__empty {
-  margin: 0;
-  font-size: 0.85rem;
-  opacity: 0.7;
-}
-
-.ingredient-editor__rows {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.ingredient-editor__row {
-  display: grid;
-  grid-template-columns: 1fr 5.5rem 4.5rem auto;
-  gap: 0.4rem;
-  align-items: center;
-}
-
-.ingredient-editor__row input {
-  padding: 0.4rem 0.55rem;
-  border: 1px solid rgba(128, 128, 128, 0.45);
-  border-radius: 4px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  width: 100%;
-}
-
-.col-remove {
-  padding: 0.3rem 0.55rem;
-  line-height: 1;
-}
-
-@media (max-width: 30rem) {
-  .ingredient-editor__row {
-    grid-template-columns: 1fr 4.5rem 3.5rem auto;
-  }
-}
-</style>

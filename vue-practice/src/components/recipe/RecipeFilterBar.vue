@@ -1,38 +1,29 @@
 <script setup>
 /**
  * ============================================================
- *  RecipeFilterBar.vue  /  @phase 3（Phase 2 から書き換え）
+ *  RecipeFilterBar.vue  /  @phase 4.5（Vuetify 全面採用）
  * ------------------------------------------------------------
  *  検索・絞り込み・並び替えの操作パネル。
  *
  *  【このファイルで学ぶこと】
  *    Sec10 : defineModel() を複数使う（引数付き v-model）
- *    Sec10 : v-model 修飾子 .number
+ *    ・ Vuetify のフォームコンポーネントに v-model を繋ぐ
  *
- *  【Phase 2 から何が消えたか】← ここが今回の見どころ
- *    Phase 2 では、項目ごとにこういう定型文を作っていた:
+ *  【Phase 4.5 で何が変わったか】
+ *    素の <input> / <select> を Vuetify のコンポーネントに置き換えた。
+ *    **defineModel の部分は1行も変わっていない**のがポイント。
+ *    v-model の仕組み自体は素の要素でも Vuetify でも同じで、
+ *    「modelValue prop + update:modelValue イベント」の組でしかない。
  *
- *      const props = defineProps({ filters: { type: Object, required: true } })
- *      const emit  = defineEmits(['update:filters'])
- *      function filterModel(key) {
- *        return computed({
- *          get: () => props.filters[key],
- *          set: (v) => emit('update:filters', { ...props.filters, [key]: v }),
- *        })
- *      }
- *      const categoryId = filterModel('categoryId')   // ×4
- *
- *    これが下の defineModel() 1行ずつに置き換わった。
- *    **やっていることは同じ**。defineModel は
- *    「prop + update: イベント + 書き込み可能 computed」の糖衣構文。
- *
- *  【責務の境界】（Phase 2 から変わらず）
- *    絞り込みの条件も、絞り込みの実行も、ここは持たない。
+ *  【なくなった落とし穴】
+ *    素の <input type="range"> は文字列を返すので v-model.number が要った。
+ *    v-slider は最初から数値を emit するので、修飾子が不要になった。
+ *    → Vuetify が肩代わりしてくれる面と、Vue の素の挙動を知らないと
+ *      「なぜ不要なのか」が分からない面が、ちょうど表裏になっている。
  * ============================================================
  */
 import { computed } from 'vue'
 
-import BaseTextField from '@/components/base/BaseTextField.vue'
 import { formatMinutes } from '@/utils/format'
 
 /**
@@ -44,7 +35,6 @@ import { formatMinutes } from '@/utils/format'
  *
  * 【なぜ複数持てるのか】v-model は「特定の名前の prop とイベントの組」に
  *   すぎないので、名前を変えればいくつでも共存できる。
- *   引数なしの defineModel() は modelValue という既定の名前を使うだけ。
  */
 const keyword = defineModel('keyword', { type: String, default: '' })
 const categoryId = defineModel('categoryId', { type: String, default: 'all' })
@@ -53,7 +43,7 @@ const maxMinutes = defineModel('maxMinutes', { type: Number, default: 120 })
 const sortBy = defineModel('sortBy', { type: String, default: 'newest' })
 const allFavorited = defineModel('allFavorited', { type: Boolean, default: false })
 
-defineProps({
+const props = defineProps({
   categories: { type: Array, default: () => [] },
   recentKeywords: { type: Array, default: () => [] },
   hasResults: { type: Boolean, default: false },
@@ -61,115 +51,120 @@ defineProps({
 
 const emit = defineEmits(['reset'])
 
-// 【Phase 2 からの回収】ここは以前 formatMinutes(Number(maxMinutes.value)) だった。
-//   テンプレート側で v-model.number を使うようにしたので、
-//   maxMinutes は最初から数値。Number() での変換が要らなくなった。
 const maxMinutesLabel = computed(() => formatMinutes(maxMinutes.value))
+
+/**
+ * 【@p4.5】v-select は「選択肢の配列」を items で受け取る
+ * 【なぜ加工が要るのか】v-select の既定は { title, value } という形。
+ *   カテゴリは { id, name } なので、そのままでは表示できない。
+ *   item-title / item-value で対応づける方法もあるが、
+ *   「すべて」を先頭に足したいので、ここで配列を組み立てている。
+ */
+const categoryItems = computed(() => [
+  { title: 'すべて', value: 'all' },
+  ...props.categories.map((category) => ({ title: category.name, value: category.id })),
+])
+
+const sortItems = [
+  { title: '新しい順', value: 'newest' },
+  { title: '調理時間が短い順', value: 'time' },
+  { title: 'やさしい順', value: 'difficulty' },
+]
 </script>
 
 <template>
-  <section class="filters">
+  <v-card variant="outlined" class="pa-4">
     <!--
-      【Phase 2 からの回収 / @p3】自作の BaseTextField に v-model で繋ぐ
-      素の <input> と同じ書き味のまま、中身は defineModel() で作られている。
-      【なぜ .trim を付けないのか】検索欄は入力の途中経過をそのまま扱いたい。
-        .trim は末尾の空白を1文字ごとに削るので、単語の区切りに
-        スペースを打てなくなる。前後の空白を落とすのは、絞り込みを
-        計算する側（親の computed）で trim() すれば足りる。
+      【@p4.5】v-row / v-col は Vuetify のグリッド
+      cols は画面幅が狭いときの列数、md は中くらい以上のときの列数。
+      12 分割が基準なので md="4" なら 1行に3つ並ぶ。
     -->
-    <BaseTextField
-      v-model="keyword"
-      label="キーワード"
-      type="search"
-      placeholder="肉じゃが、作り置き…"
-    />
+    <v-row dense>
+      <v-col cols="12" md="4">
+        <!--
+          v-model="keyword" と書くだけでよい。
+          Vuetify のコンポーネントが modelValue prop と
+          update:modelValue イベントを実装しているため。
+          【なぜ密度やスタイルを書かないのか】plugins/vuetify.js の
+          defaults にまとめてあるので、ここでは指定不要。
+        -->
+        <v-text-field
+          v-model="keyword"
+          label="キーワード"
+          placeholder="肉じゃが、作り置き…"
+          prepend-inner-icon="mdi-magnify"
+          clearable
+          hide-details
+        />
+      </v-col>
 
-    <label class="field">
-      <span class="field__label">カテゴリ</span>
-      <select v-model="categoryId">
-        <option value="all">すべて</option>
-        <option v-for="category in categories" :key="category.id" :value="category.id">
-          {{ category.name }}
-        </option>
-      </select>
-    </label>
+      <v-col cols="6" md="4">
+        <v-select v-model="categoryId" :items="categoryItems" label="カテゴリ" hide-details />
+      </v-col>
 
-    <label class="field">
-      <span class="field__label">
-        調理時間 <em class="field__hint">{{ maxMinutesLabel }}以内</em>
-      </span>
-      <!--
-        【Vue機能 / Sec10 / @p3】v-model 修飾子 .number
-        素の <input> の値は常に文字列。.number を付けると
-        Vue が数値へ変換してから代入してくれる。
-        【なぜ効くのか】特別な魔法ではなく、v-model が展開されるときに
-          Number() 相当の変換が挟まるだけ。
-        【実験】.number を外すと maxMinutesLabel が "NaN" ではなく
-          文字列のまま扱われ、絞り込みの比較（>）が文字列比較になって
-          意図しない結果になる。
-      -->
-      <input v-model.number="maxMinutes" type="range" min="10" max="120" step="5" />
-    </label>
+      <v-col cols="6" md="4">
+        <v-select v-model="sortBy" :items="sortItems" label="並び替え" hide-details />
+      </v-col>
 
-    <label class="field">
-      <span class="field__label">並び替え</span>
-      <select v-model="sortBy">
-        <option value="newest">新しい順</option>
-        <option value="time">調理時間が短い順</option>
-        <option value="difficulty">やさしい順</option>
-      </select>
-    </label>
+      <v-col cols="12">
+        <!--
+          【@p4.5】v-slider は最初から数値を emit する
+          素の <input type="range"> なら v-model.number が要るところ。
+          thumb-label でつまみの上に現在値を出せる。
+        -->
+        <v-slider
+          v-model="maxMinutes"
+          :min="10"
+          :max="120"
+          :step="5"
+          :label="`調理時間 ${maxMinutesLabel}以内`"
+          thumb-label
+          hide-details
+        />
+      </v-col>
+    </v-row>
 
-    <div class="filters__checks">
-      <label class="check">
-        <input v-model="favoriteOnly" type="checkbox" />
-        <span>お気に入りのみ</span>
-      </label>
+    <v-divider class="my-3" />
 
-      <label class="check">
-        <input v-model="allFavorited" type="checkbox" :disabled="!hasResults" />
-        <span>表示中をすべてお気に入り</span>
-      </label>
+    <div class="d-flex flex-wrap align-center ga-4">
+      <!-- v-switch / v-checkbox の v-model は真偽値を扱う -->
+      <v-switch
+        v-model="favoriteOnly"
+        label="お気に入りのみ"
+        color="primary"
+        density="compact"
+        hide-details
+      />
 
-      <button type="button" class="btn btn--ghost" @click="emit('reset')">条件をリセット</button>
+      <v-checkbox
+        v-model="allFavorited"
+        label="表示中をすべてお気に入り"
+        color="primary"
+        density="compact"
+        :disabled="!hasResults"
+        hide-details
+      />
+
+      <v-spacer />
+
+      <v-btn variant="text" size="small" @click="emit('reset')">条件をリセット</v-btn>
     </div>
 
-    <div v-if="recentKeywords.length > 0" class="recent">
-      <span class="recent__label">最近の検索</span>
-      <button
+    <div v-if="recentKeywords.length > 0" class="d-flex flex-wrap align-center ga-2 mt-3">
+      <span class="text-caption text-medium-emphasis">最近の検索</span>
+      <!--
+        v-chip はクリックできる小さなラベル。
+        素の <button class="tag"> を自作していたのを置き換えた。
+      -->
+      <v-chip
         v-for="word in recentKeywords"
         :key="word"
-        type="button"
-        class="tag tag--button"
+        size="small"
+        variant="tonal"
         @click="keyword = word"
       >
         {{ word }}
-      </button>
+      </v-chip>
     </div>
-  </section>
+  </v-card>
 </template>
-
-<style scoped>
-.filters {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-  gap: 1rem;
-  padding: 1.1rem;
-  border: 1px solid rgba(128, 128, 128, 0.25);
-  border-radius: 4px;
-}
-
-.filters__checks,
-.recent {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem;
-}
-
-.recent__label {
-  font-size: 0.75rem;
-  opacity: 0.7;
-}
-</style>

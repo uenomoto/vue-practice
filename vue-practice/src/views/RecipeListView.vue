@@ -17,7 +17,7 @@
  *    ・ 通信の3状態を v-if / v-else-if / v-else で描き分ける
  * ============================================================
  */
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
 
@@ -58,6 +58,9 @@ const { ids: favoriteIds } = storeToRefs(favoriteStore)
 // 絞り込みのロジックは Composable に委譲した（useRecipeFilters.js）
 const { keyword, filters, recentKeywords, hasActiveFilter, filteredRecipes, resetFilters } =
   useRecipeFilters(recipes, (id) => favoriteStore.has(id))
+
+// フィルタパネルの開閉。v-show で使う（Sec4 / @p1）
+const isFilterOpen = ref(true)
 
 const stats = computed(() => {
   const list = filteredRecipes.value
@@ -107,7 +110,7 @@ function openRecipe(id) {
 </script>
 
 <template>
-  <div class="recipe-list-view">
+  <div class="d-flex flex-column ga-4">
     <header class="page-head">
       <div>
         <h1 class="text-h4">レシピ一覧</h1>
@@ -116,7 +119,10 @@ function openRecipe(id) {
         </p>
       </div>
 
-      <RouterLink :to="{ name: 'recipe-create' }" class="btn">＋ レシピを追加</RouterLink>
+      <!-- 【@p4.5】v-btn の to プロパティ。内部で RouterLink になる -->
+      <v-btn :to="{ name: 'recipe-create' }" color="primary" prepend-icon="mdi-plus">
+        レシピを追加
+      </v-btn>
     </header>
 
     <!--
@@ -125,21 +131,45 @@ function openRecipe(id) {
         読み込み中もデータは空。区別しないと、開いた瞬間に
         「レシピがありません」が一瞬出てしまう。
     -->
-    <div v-if="error" class="state state--error">
-      <p class="state__title">読み込みに失敗しました</p>
-      <p class="state__detail">{{ error }}</p>
-      <button type="button" class="btn" @click="recipeStore.fetchAll()">再読み込み</button>
-    </div>
+    <v-alert v-if="error" type="error" variant="tonal" title="読み込みに失敗しました">
+      <p class="mb-3">{{ error }}</p>
+      <v-btn color="error" size="small" @click="recipeStore.fetchAll()">再読み込み</v-btn>
+    </v-alert>
 
-    <div v-else-if="isLoading && recipes.length === 0" class="state">
+    <div v-else-if="isLoading && recipes.length === 0" class="text-center pa-12">
       <v-progress-circular indeterminate color="primary" />
-      <p class="state__detail">読み込んでいます…</p>
+      <p class="text-body-2 text-medium-emphasis mt-3 mb-0">読み込んでいます…</p>
     </div>
 
     <template v-else>
       <RecipeStats :stats="stats" />
 
+      <!--
+        【Vue機能 / Sec3 / @p1】v-on の省略記法 @
+        @click は v-on:click と同じ。
+      -->
+      <v-btn
+        variant="text"
+        size="small"
+        class="align-self-start"
+        :prepend-icon="isFilterOpen ? 'mdi-chevron-up' : 'mdi-chevron-down'"
+        @click="isFilterOpen = !isFilterOpen"
+      >
+        {{ isFilterOpen ? 'フィルタを隠す' : 'フィルタを表示' }}
+      </v-btn>
+
+      <!--
+        【Vue機能 / Sec4 / @p1】v-show
+        【比較】v-if との違い
+          ・v-if   : 条件が false のとき DOM ごと作らない／捨てる
+          ・v-show : DOM は常にあり、display: none を切り替えるだけ
+          開閉を頻繁に繰り返すここは v-show が向く（作り直しのコストがない）。
+        【実験】DevTools の Elements で、閉じても要素が残っていることを確認する。
+        【落とし穴】コンポーネントに v-show を付けると、そのルート要素に
+          display:none が付く。ルート要素が複数だと効かない。
+      -->
       <RecipeFilterBar
+        v-show="isFilterOpen"
         v-model:keyword="keyword"
         v-model:category-id="filters.categoryId"
         v-model:favorite-only="filters.favoriteOnly"
@@ -164,13 +194,11 @@ function openRecipe(id) {
         </template>
 
         <template #empty>
-          <p v-if="hasActiveFilter">
-            条件に合うレシピがありません。<br />
-            <button type="button" class="btn btn--ghost" @click="resetFilters">
-              条件をリセット
-            </button>
-          </p>
-          <p v-else>レシピがまだありません。「＋ レシピを追加」から登録してください。</p>
+          <template v-if="hasActiveFilter">
+            <p class="mb-3">条件に合うレシピがありません。</p>
+            <v-btn variant="tonal" size="small" @click="resetFilters">条件をリセット</v-btn>
+          </template>
+          <p v-else class="mb-0">レシピがまだありません。「レシピを追加」から登録してください。</p>
         </template>
       </RecipeList>
     </template>
@@ -178,53 +206,11 @@ function openRecipe(id) {
 </template>
 
 <style scoped>
-.recipe-list-view {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
 .page-head {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
-}
-
-.page-head h1 {
-  margin-bottom: 0.25rem;
-}
-
-/* RouterLink は <a> になるので、ボタンに見せるための調整 */
-.page-head a.btn {
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 3rem 1rem;
-  text-align: center;
-}
-
-.state--error {
-  border: 1px solid rgb(var(--v-theme-error));
-  border-radius: 4px;
-}
-
-.state__title {
-  margin: 0;
-  font-weight: 700;
-  color: rgb(var(--v-theme-error));
-}
-
-.state__detail {
-  margin: 0;
-  font-size: 0.88rem;
-  opacity: 0.85;
 }
 </style>
