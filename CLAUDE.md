@@ -10,21 +10,14 @@ Vue の主要機能を、**1つのアプリを段階的に育てながら**、**
 
 ## 現在地
 
-**Phase 4 完了**（Pinia + HTTP通信）。データは json-server から取得し、
-`db.json` に永続化される。**`npm run dev:all` で起動しないとデータが出ない。**
+**Phase 6 完了**（献立カレンダー）。レシピの CRUD と、月単位の献立管理が動く。
+**`npm run dev:all` で起動しないとデータが出ない**（json-server が必要）。
 
-**次は Phase 5**（応用: `Teleport` / `Transition` / `KeepAlive` / 動的コンポーネント）。
+画面は **一覧 `/` / 詳細 `/recipes/:id` / 献立 `/menu` / 404** の4つ。
+レシピの追加・編集は**モーダル**（`RecipeFormDialog.vue`）で、専用のルートは持たない。
 
-> Phase 5 でやること（`grep -rn "TODO(p5)" src/` も参照）。
-> - `index.html` に `#modal-root` / `#toast-root` を追加し、素の `<Teleport>` で
->   トーストと確認モーダルを自作する（`window.confirm` を置き換える）
-> - `<TransitionGroup>` で絞り込み時の並び替えアニメーション
-> - `App.vue` の `RouterView` を `<KeepAlive>` で包み、一覧の状態を保持
-> - 詳細画面のタブを `<component :is>` + `defineAsyncComponent` で切り替え
-> - `useTemplateRef()` + `nextTick()` で材料行の追加時に自動フォーカス
-
-> **正確な到達点は `git tag -l | tail -1` で確認すること。**
-> この記述より git タグのほうが信頼できる（実際のコミットに紐づくため）。
+> 到達点は `git tag -l | tail -1` で確認するのが確実。
+> `phase4.5` は「Vuetify を全面採用」への方針転換のタグ。
 
 ## プラン全文
 
@@ -47,12 +40,17 @@ Vue の主要機能を、**1つのアプリを段階的に育てながら**、**
 
 - **`fetch` は `src/services/` の中だけ。** コンポーネントから直接呼ばない
   （→ 将来 API を差し替えるとき、変更が1ファイルに閉じる）
-- **Vuetify は `Base*` コンポーネント経由。** `views/` から `v-card` などを直接使わない
-  （→ slot 設計・フォールスルー属性・scoped CSS の学習機会を守るため）
-- **`v-dialog` / `v-snackbar` / `v-tabs` の中身は使わない。** モーダルとトーストは
-  素の `<Teleport>` + `<Transition>` で自作する（Sec.9 の学習機会を守るため）
+- **Vuetify を全面的に使う**（Phase 4.5 で方針転換）。`views/` から `v-card` /
+  `v-text-field` などを直接使ってよい。素の `<input>` / `<button>` は使わない
+- **例外は `BaseDifficultyMeter.vue` だけ。** これはラッパーではなく独自ウィジェットで、
+  範囲 `v-for` / style バインディング / scoped CSS の教材として維持している
+- **`Teleport` は自作せず「観察」する。** `v-dialog` の DOM が `#app` の外に
+  出ることを DevTools で確認する形で学ぶ（`RecipeFormDialog.vue` に解説）
 - コンポーネント名は必ず **2語以上**（`vue/multi-word-component-names` が有効）
-- ID は**文字列**（`"r1"`）、日時は **ISO 8601 UTC 文字列**
+- ID は**文字列**（`"r1"`）
+- **日時は用途で2形式を使い分ける** — 「瞬間」は ISO 8601 UTC、
+  「カレンダー上の日付」（献立）は `"2026-08-18"`。混ぜると1日ずれる。
+  変換は `src/utils/date.js` の1か所に閉じ込めてある
 
 ### コメント記法
 
