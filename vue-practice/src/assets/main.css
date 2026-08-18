@@ -23,12 +23,6 @@
  */
 html {
   font-family:
-    'Hiragino Sans',
-    'Hiragino Kaku Gothic ProN',
-    'Yu Gothic',
-    YuGothic,
-    'Noto Sans JP',
-    Roboto,
-    system-ui,
-    sans-serif;
+    'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', YuGothic, 'Noto Sans JP', Roboto,
+    system-ui, sans-serif;
 }
