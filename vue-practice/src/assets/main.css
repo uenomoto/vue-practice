@@ -26,3 +26,107 @@ html {
     'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', YuGothic, 'Noto Sans JP', Roboto,
     system-ui, sans-serif;
 }
+
+/**
+ * ============================================================
+ *  共有スタイル  /  @phase 2
+ * ------------------------------------------------------------
+ *  【なぜグローバルに置くのか / Sec5】
+ *    Phase 2 で1ファイルを複数コンポーネントに分けた結果、
+ *    ボタンやタグのスタイルが複数のコンポーネントから必要になった。
+ *
+ *    ここで scoped CSS の性質が問題になる。scoped は
+ *    「そのファイルのテンプレートにしか当たらない」ので、
+ *    **漏れない代わりに共有もできない**。同じ .btn を各コンポーネントに
+ *    コピペすると、直すとき全部直すことになる。
+ *
+ *  【解き方は2つある】
+ *    1. グローバルなユーティリティクラスにする（← ここで採用）
+ *    2. 共通コンポーネントに切り出す（BaseButton.vue など）
+ *
+ *    見た目だけを共有したいならグローバル、
+ *    振る舞い（props や emit）も共有したいならコンポーネント、が目安。
+ *    TODO(p3): フォーム部品は BaseTextField.vue に切り出して 2 に寄せる
+ * ============================================================
+ */
+
+/* ── ボタン ───────────────────────────────── */
+.btn {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid rgb(var(--v-theme-primary));
+  border-radius: 4px;
+  background: rgb(var(--v-theme-primary));
+  color: rgb(var(--v-theme-on-primary));
+  font: inherit;
+  cursor: pointer;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn--ghost {
+  background: transparent;
+  color: rgb(var(--v-theme-primary));
+  align-self: flex-start;
+}
+
+/* ── タグ ─────────────────────────────────── */
+.tag {
+  padding: 0.1rem 0.45rem;
+  border-radius: 3px;
+  background: rgba(128, 128, 128, 0.16);
+  font-size: 0.72rem;
+}
+
+.tag--button {
+  border: 0;
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+  color: inherit;
+}
+
+/* ── フォーム部品 ─────────────────────────── */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.field__label {
+  font-size: 0.78rem;
+  opacity: 0.85;
+}
+
+.field__hint {
+  font-style: normal;
+  opacity: 0.65;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+}
+
+.filters input[type='search'],
+.filters input[type='number'],
+.filters select,
+.quick-add input,
+.quick-add select {
+  padding: 0.45rem 0.6rem;
+  border: 1px solid rgba(128, 128, 128, 0.45);
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  width: 100%;
+}
+
+.filters input[type='range'] {
+  width: 100%;
+  accent-color: rgb(var(--v-theme-primary));
+}
