@@ -10,17 +10,18 @@ Vue の主要機能を、**1つのアプリを段階的に育てながら**、**
 
 ## 現在地
 
-**Phase 2 完了**（コンポーネント分割: `props` / `emit` / `slot` / フォールスルー属性）。
-`RecipeListView.vue` を8コンポーネントへ分割し、見た目と挙動は変えていない
-（SSR でレンダリングして Phase 1 と比較し、可視テキストの完全一致を確認済み）。
+**Phase 3 完了**（Vue Router + フォーム）。一覧・詳細・作成・編集・404 の5画面。
+人数を変えると材料の分量が `computed` で再計算される目玉機能を実装済み。
 
-**次は Phase 3**（Vue Router + フォーム: 動的ルート / `defineModel` / `v-model` 修飾子）。
+**次は Phase 4**（Pinia + HTTP通信: json-server 連携 / Composable 切り出し）。
 
-> Phase 3 で回収する伏線が2つある。
-> - `RecipeFilterBar.vue` の `filterModel()` 定型文 → `defineModel()` で消える
-> - `Number(...)` の手動変換（2か所）→ `v-model.number` 修飾子で不要になる
->
-> どちらも `grep -rn "TODO(p3)" src/` で引ける。
+> Phase 4 で回収する伏線（`grep -rn "TODO(p4)" src/` で引ける）。
+> - `src/data/recipeStore.js` → Pinia の `defineStore` に置き換える。
+>   ファイル冒頭に「素朴なストアの弱点4つ」を書いてあるので、
+>   Pinia がそれぞれをどう解決するかを対応させながら進める
+> - `sampleRecipes.js` の直接 import → `services/` 経由の `fetch` に置き換える
+> - 検索キーワードの `watch` を debounce する（今は1文字ごとに履歴が積まれる）
+> - お気に入りを localStorage で永続化する
 
 > **正確な到達点は `git tag -l | tail -1` で確認すること。**
 > この記述より git タグのほうが信頼できる（実際のコミットに紐づくため）。
