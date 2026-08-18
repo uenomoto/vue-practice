@@ -37,3 +37,7 @@ __screenshots__/
 
 # Vite
 *.timestamp-*-*.mjs
+
+# 環境変数
+# 機密情報が必要になったら .env.local を使う。(SystemManagerのパラメータストアに入れるのが一番いいが)
+# それは上の *.local ルールで既に除外されている。
