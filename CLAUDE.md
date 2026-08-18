@@ -10,18 +10,18 @@ Vue の主要機能を、**1つのアプリを段階的に育てながら**、**
 
 ## 現在地
 
-**Phase 3 完了**（Vue Router + フォーム）。一覧・詳細・作成・編集・404 の5画面。
-人数を変えると材料の分量が `computed` で再計算される目玉機能を実装済み。
+**Phase 4 完了**（Pinia + HTTP通信）。データは json-server から取得し、
+`db.json` に永続化される。**`npm run dev:all` で起動しないとデータが出ない。**
 
-**次は Phase 4**（Pinia + HTTP通信: json-server 連携 / Composable 切り出し）。
+**次は Phase 5**（応用: `Teleport` / `Transition` / `KeepAlive` / 動的コンポーネント）。
 
-> Phase 4 で回収する伏線（`grep -rn "TODO(p4)" src/` で引ける）。
-> - `src/data/recipeStore.js` → Pinia の `defineStore` に置き換える。
->   ファイル冒頭に「素朴なストアの弱点4つ」を書いてあるので、
->   Pinia がそれぞれをどう解決するかを対応させながら進める
-> - `sampleRecipes.js` の直接 import → `services/` 経由の `fetch` に置き換える
-> - 検索キーワードの `watch` を debounce する（今は1文字ごとに履歴が積まれる）
-> - お気に入りを localStorage で永続化する
+> Phase 5 でやること（`grep -rn "TODO(p5)" src/` も参照）。
+> - `index.html` に `#modal-root` / `#toast-root` を追加し、素の `<Teleport>` で
+>   トーストと確認モーダルを自作する（`window.confirm` を置き換える）
+> - `<TransitionGroup>` で絞り込み時の並び替えアニメーション
+> - `App.vue` の `RouterView` を `<KeepAlive>` で包み、一覧の状態を保持
+> - 詳細画面のタブを `<component :is>` + `defineAsyncComponent` で切り替え
+> - `useTemplateRef()` + `nextTick()` で材料行の追加時に自動フォーカス
 
 > **正確な到達点は `git tag -l | tail -1` で確認すること。**
 > この記述より git タグのほうが信頼できる（実際のコミットに紐づくため）。
