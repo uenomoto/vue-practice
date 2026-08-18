@@ -1,0 +1,243 @@
+{
+  "recipes": [
+    {
+      "id": "r1",
+      "title": "基本の肉じゃが",
+      "categoryId": "washoku",
+      "description": "だしの効いた定番の煮物。作り置きにも向く。",
+      "imageUrl": "",
+      "servings": 4,
+      "cookingMinutes": 40,
+      "difficulty": 2,
+      "tags": ["煮物", "作り置き"],
+      "ingredients": [
+        { "id": "r1-i1", "name": "じゃがいも", "amount": 3, "unit": "個" },
+        { "id": "r1-i2", "name": "牛こま切れ肉", "amount": 200, "unit": "g" },
+        { "id": "r1-i3", "name": "玉ねぎ", "amount": 1, "unit": "個" },
+        { "id": "r1-i4", "name": "にんじん", "amount": 1, "unit": "本" },
+        { "id": "r1-i5", "name": "しょうゆ", "amount": 3, "unit": "大さじ" },
+        { "id": "r1-i6", "name": "みりん", "amount": 2, "unit": "大さじ" },
+        { "id": "r1-i7", "name": "砂糖", "amount": 1.5, "unit": "大さじ" },
+        { "id": "r1-i8", "name": "だし汁", "amount": 400, "unit": "ml" }
+      ],
+      "steps": [
+        { "id": "r1-s1", "order": 1, "text": "じゃがいもは一口大、にんじんは乱切り、玉ねぎはくし形に切る。" },
+        { "id": "r1-s2", "order": 2, "text": "鍋に油を熱し、牛肉を色が変わるまで炒める。" },
+        { "id": "r1-s3", "order": 3, "text": "野菜を加えて全体に油が回るまで炒める。" },
+        { "id": "r1-s4", "order": 4, "text": "だし汁と調味料を加え、落とし蓋をして中火で15分煮る。" },
+        { "id": "r1-s5", "order": 5, "text": "火を止めて10分置き、味を含ませる。" }
+      ],
+      "note": "煮汁が多いうちに火を止め、余熱で味を入れるとくずれにくい。",
+      "createdAt": "2026-05-02T09:00:00.000Z",
+      "updatedAt": "2026-05-02T09:00:00.000Z"
+    },
+    {
+      "id": "r2",
+      "title": "ふんわりだし巻き卵",
+      "categoryId": "washoku",
+      "description": "弱めの中火で、あわてず巻くのがコツ。",
+      "imageUrl": "",
+      "servings": 2,
+      "cookingMinutes": 15,
+      "difficulty": 3,
+      "tags": ["卵", "お弁当"],
+      "ingredients": [
+        { "id": "r2-i1", "name": "卵", "amount": 4, "unit": "個" },
+        { "id": "r2-i2", "name": "だし汁", "amount": 80, "unit": "ml" },
+        { "id": "r2-i3", "name": "薄口しょうゆ", "amount": 1, "unit": "小さじ" },
+        { "id": "r2-i4", "name": "みりん", "amount": 1, "unit": "小さじ" },
+        { "id": "r2-i5", "name": "サラダ油", "amount": 1, "unit": "大さじ" }
+      ],
+      "steps": [
+        { "id": "r2-s1", "order": 1, "text": "卵を溶き、だし汁と調味料を混ぜて濾す。" },
+        { "id": "r2-s2", "order": 2, "text": "卵焼き器を熱し、油を薄くひく。" },
+        { "id": "r2-s3", "order": 3, "text": "卵液を1/4ずつ流し入れ、半熟のうちに手前へ巻く。" },
+        { "id": "r2-s4", "order": 4, "text": "残りも同様に繰り返し、巻きすで形を整える。" }
+      ],
+      "note": "濾すと舌ざわりが格段によくなる。",
+      "createdAt": "2026-05-06T02:30:00.000Z",
+      "updatedAt": "2026-05-06T02:30:00.000Z"
+    },
+    {
+      "id": "r3",
+      "title": "喫茶店のナポリタン",
+      "categoryId": "yoshoku",
+      "description": "麺を一度休ませると、あの懐かしい柔らかさになる。",
+      "imageUrl": "",
+      "servings": 2,
+      "cookingMinutes": 25,
+      "difficulty": 1,
+      "tags": ["パスタ", "簡単"],
+      "ingredients": [
+        { "id": "r3-i1", "name": "スパゲッティ（1.8mm）", "amount": 200, "unit": "g" },
+        { "id": "r3-i2", "name": "ウインナー", "amount": 4, "unit": "本" },
+        { "id": "r3-i3", "name": "ピーマン", "amount": 2, "unit": "個" },
+        { "id": "r3-i4", "name": "玉ねぎ", "amount": 0.5, "unit": "個" },
+        { "id": "r3-i5", "name": "ケチャップ", "amount": 5, "unit": "大さじ" },
+        { "id": "r3-i6", "name": "バター", "amount": 15, "unit": "g" },
+        { "id": "r3-i7", "name": "牛乳", "amount": 2, "unit": "大さじ" }
+      ],
+      "steps": [
+        { "id": "r3-s1", "order": 1, "text": "スパゲッティを表示より1分長めに茹で、油をまぶして冷ましておく。" },
+        { "id": "r3-s2", "order": 2, "text": "フライパンでウインナーと野菜を炒める。" },
+        { "id": "r3-s3", "order": 3, "text": "ケチャップを加え、酸味を飛ばすように1分炒める。" },
+        { "id": "r3-s4", "order": 4, "text": "麺とバター、牛乳を加えて全体をからめる。" }
+      ],
+      "note": "麺を寝かせる工程を飛ばすと、ただのトマトパスタになる。",
+      "createdAt": "2026-05-11T11:20:00.000Z",
+      "updatedAt": "2026-05-11T11:20:00.000Z"
+    },
+    {
+      "id": "r4",
+      "title": "煮込みビーフシチュー",
+      "categoryId": "yoshoku",
+      "description": "時間はかかるが、工程そのものは単純。",
+      "imageUrl": "",
+      "servings": 4,
+      "cookingMinutes": 120,
+      "difficulty": 3,
+      "tags": ["煮込み", "ごちそう"],
+      "ingredients": [
+        { "id": "r4-i1", "name": "牛すね肉", "amount": 600, "unit": "g" },
+        { "id": "r4-i2", "name": "玉ねぎ", "amount": 2, "unit": "個" },
+        { "id": "r4-i3", "name": "にんじん", "amount": 1, "unit": "本" },
+        { "id": "r4-i4", "name": "赤ワイン", "amount": 300, "unit": "ml" },
+        { "id": "r4-i5", "name": "トマト缶", "amount": 1, "unit": "缶" },
+        { "id": "r4-i6", "name": "デミグラスソース缶", "amount": 1, "unit": "缶" },
+        { "id": "r4-i7", "name": "バター", "amount": 20, "unit": "g" }
+      ],
+      "steps": [
+        { "id": "r4-s1", "order": 1, "text": "牛肉に塩こしょうをして、強火で表面を焼き固める。" },
+        { "id": "r4-s2", "order": 2, "text": "玉ねぎをあめ色になるまで炒める。" },
+        { "id": "r4-s3", "order": 3, "text": "赤ワインを加え、半量になるまで煮詰める。" },
+        { "id": "r4-s4", "order": 4, "text": "トマト缶と水を加え、弱火で90分煮込む。" },
+        { "id": "r4-s5", "order": 5, "text": "デミグラスソースとバターを加えて味を調える。" }
+      ],
+      "note": "前日に作って一晩置くと、味がまとまる。",
+      "createdAt": "2026-05-18T07:45:00.000Z",
+      "updatedAt": "2026-05-18T07:45:00.000Z"
+    },
+    {
+      "id": "r5",
+      "title": "しびれる麻婆豆腐",
+      "categoryId": "chuka",
+      "description": "花椒は仕上げに加えると香りが立つ。",
+      "imageUrl": "",
+      "servings": 3,
+      "cookingMinutes": 20,
+      "difficulty": 2,
+      "tags": ["辛い", "ごはんが進む"],
+      "ingredients": [
+        { "id": "r5-i1", "name": "木綿豆腐", "amount": 1, "unit": "丁" },
+        { "id": "r5-i2", "name": "豚ひき肉", "amount": 150, "unit": "g" },
+        { "id": "r5-i3", "name": "豆板醤", "amount": 1, "unit": "大さじ" },
+        { "id": "r5-i4", "name": "甜麺醤", "amount": 1, "unit": "大さじ" },
+        { "id": "r5-i5", "name": "鶏がらスープ", "amount": 200, "unit": "ml" },
+        { "id": "r5-i6", "name": "花椒（粉）", "amount": 1, "unit": "小さじ" },
+        { "id": "r5-i7", "name": "長ねぎ", "amount": 0.5, "unit": "本" }
+      ],
+      "steps": [
+        { "id": "r5-s1", "order": 1, "text": "豆腐を2cm角に切り、塩を入れた湯で温めておく。" },
+        { "id": "r5-s2", "order": 2, "text": "ひき肉を炒め、豆板醤と甜麺醤を加えて香りを出す。" },
+        { "id": "r5-s3", "order": 3, "text": "スープと豆腐を加えて3分煮る。" },
+        { "id": "r5-s4", "order": 4, "text": "水溶き片栗粉でとろみをつけ、花椒とねぎを加える。" }
+      ],
+      "note": "豆腐を下ゆですると水っぽくならない。",
+      "createdAt": "2026-06-01T10:10:00.000Z",
+      "updatedAt": "2026-06-01T10:10:00.000Z"
+    },
+    {
+      "id": "r6",
+      "title": "焼き餃子",
+      "categoryId": "chuka",
+      "description": "包む工程が楽しい。多めに作って冷凍できる。",
+      "imageUrl": "",
+      "servings": 4,
+      "cookingMinutes": 60,
+      "difficulty": 3,
+      "tags": ["作り置き", "冷凍可"],
+      "ingredients": [
+        { "id": "r6-i1", "name": "餃子の皮", "amount": 30, "unit": "枚" },
+        { "id": "r6-i2", "name": "豚ひき肉", "amount": 250, "unit": "g" },
+        { "id": "r6-i3", "name": "キャベツ", "amount": 200, "unit": "g" },
+        { "id": "r6-i4", "name": "にら", "amount": 0.5, "unit": "束" },
+        { "id": "r6-i5", "name": "にんにく", "amount": 1, "unit": "片" },
+        { "id": "r6-i6", "name": "ごま油", "amount": 1, "unit": "大さじ" },
+        { "id": "r6-i7", "name": "しょうゆ", "amount": 1, "unit": "大さじ" }
+      ],
+      "steps": [
+        { "id": "r6-s1", "order": 1, "text": "キャベツをみじん切りにし、塩をふって水気を絞る。" },
+        { "id": "r6-s2", "order": 2, "text": "ひき肉と野菜、調味料を粘りが出るまで混ぜる。" },
+        { "id": "r6-s3", "order": 3, "text": "皮で包む。ひだは無理に作らなくてよい。" },
+        { "id": "r6-s4", "order": 4, "text": "フライパンに並べて焼き、湯を注いで蓋をし5分蒸す。" },
+        { "id": "r6-s5", "order": 5, "text": "蓋を取り、水分を飛ばしてごま油を回しかける。" }
+      ],
+      "note": "キャベツの水気をしっかり絞ることが最大のポイント。",
+      "createdAt": "2026-06-14T05:00:00.000Z",
+      "updatedAt": "2026-06-14T05:00:00.000Z"
+    },
+    {
+      "id": "r7",
+      "title": "バスクチーズケーキ",
+      "categoryId": "sweets",
+      "description": "混ぜて焼くだけ。表面は思いきり焦がす。",
+      "imageUrl": "",
+      "servings": 6,
+      "cookingMinutes": 50,
+      "difficulty": 1,
+      "tags": ["お菓子", "簡単"],
+      "ingredients": [
+        { "id": "r7-i1", "name": "クリームチーズ", "amount": 400, "unit": "g" },
+        { "id": "r7-i2", "name": "グラニュー糖", "amount": 120, "unit": "g" },
+        { "id": "r7-i3", "name": "卵", "amount": 3, "unit": "個" },
+        { "id": "r7-i4", "name": "生クリーム", "amount": 200, "unit": "ml" },
+        { "id": "r7-i5", "name": "薄力粉", "amount": 15, "unit": "g" }
+      ],
+      "steps": [
+        { "id": "r7-s1", "order": 1, "text": "クリームチーズを常温に戻し、なめらかになるまで混ぜる。" },
+        { "id": "r7-s2", "order": 2, "text": "砂糖、卵、生クリーム、薄力粉の順に加えて都度混ぜる。" },
+        { "id": "r7-s3", "order": 3, "text": "型に流し、230℃のオーブンで25分焼く。" },
+        { "id": "r7-s4", "order": 4, "text": "粗熱を取り、冷蔵庫で4時間以上冷やす。" }
+      ],
+      "note": "表面が黒く焦げるくらいでちょうどよい。",
+      "createdAt": "2026-07-03T12:00:00.000Z",
+      "updatedAt": "2026-07-03T12:00:00.000Z"
+    },
+    {
+      "id": "r8",
+      "title": "きのこの炊き込みご飯",
+      "categoryId": "washoku",
+      "description": "炊飯器に入れるだけ。秋でなくても作る。",
+      "imageUrl": "",
+      "servings": 4,
+      "cookingMinutes": 55,
+      "difficulty": 1,
+      "tags": ["炊飯器", "簡単"],
+      "ingredients": [
+        { "id": "r8-i1", "name": "米", "amount": 2, "unit": "合" },
+        { "id": "r8-i2", "name": "しめじ", "amount": 1, "unit": "パック" },
+        { "id": "r8-i3", "name": "まいたけ", "amount": 1, "unit": "パック" },
+        { "id": "r8-i4", "name": "油揚げ", "amount": 1, "unit": "枚" },
+        { "id": "r8-i5", "name": "しょうゆ", "amount": 2, "unit": "大さじ" },
+        { "id": "r8-i6", "name": "酒", "amount": 1, "unit": "大さじ" },
+        { "id": "r8-i7", "name": "和風だしの素", "amount": 1, "unit": "小さじ" }
+      ],
+      "steps": [
+        { "id": "r8-s1", "order": 1, "text": "米を研ぎ、30分浸水させてから水を切る。" },
+        { "id": "r8-s2", "order": 2, "text": "きのこをほぐし、油揚げは細切りにする。" },
+        { "id": "r8-s3", "order": 3, "text": "炊飯器に米と調味料を入れ、2合の目盛りまで水を足す。" },
+        { "id": "r8-s4", "order": 4, "text": "具をのせて（混ぜずに）通常モードで炊く。" }
+      ],
+      "note": "炊く前に混ぜると芯が残りやすい。",
+      "createdAt": "2026-07-21T23:30:00.000Z",
+      "updatedAt": "2026-07-21T23:30:00.000Z"
+    }
+  ],
+  "categories": [
+    { "id": "washoku", "name": "和食", "color": "orange", "icon": "mdi-rice" },
+    { "id": "yoshoku", "name": "洋食", "color": "indigo", "icon": "mdi-pasta" },
+    { "id": "chuka", "name": "中華", "color": "red", "icon": "mdi-noodles" },
+    { "id": "sweets", "name": "デザート", "color": "pink", "icon": "mdi-cupcake" },
+    { "id": "other", "name": "その他", "color": "blue-grey", "icon": "mdi-silverware-fork-knife" }
+  ]
+}

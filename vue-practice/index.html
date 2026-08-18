@@ -1,13 +1,23 @@
 <!DOCTYPE html>
-<html lang="">
+<html lang="ja">
   <head>
     <meta charset="UTF-8">
     <link rel="icon" href="/favicon.ico">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vite App</title>
+    <title>Recipe Box — Vue学習アプリ</title>
   </head>
   <body>
+    <!-- Vue アプリはここに描画される（src/main.js の app.mount('#app')） -->
     <div id="app"></div>
+
+    <!--
+      TODO(p5): Teleport の受け皿をここに置く
+        <div id="modal-root"></div>
+        <div id="toast-root"></div>
+      モーダルやトーストを #app の外に飛ばすことで、親要素の
+      overflow:hidden や transform に閉じ込められるのを防ぐ。
+    -->
+
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

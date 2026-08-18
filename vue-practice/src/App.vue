@@ -1,85 +1,43 @@
 <script setup>
-import { RouterLink, RouterView } from 'vue-router'
-import HelloWorld from './components/HelloWorld.vue'
+/**
+ * ── このファイルで学ぶこと ──────────────────────────
+ *  ・ アプリ全体の骨組み（レイアウト）をどこに置くか
+ *  ・ Vuetify のレイアウトコンポーネントの入れ子ルール
+ *  ・ <RouterView /> が「今の URL に対応する画面」に差し替わること
+ *  【コース Sec.5 / Sec.13】
+ */
+import { RouterView } from 'vue-router'
 </script>
 
 <template>
-  <header>
-    <img alt="Vue logo" class="logo" src="@/assets/logo.svg" width="125" height="125" />
+  <!--
+    【@p0】Vuetify のレイアウトは入れ子の順序が決まっている
 
-    <div class="wrapper">
-      <HelloWorld msg="You did it!" />
+      <v-app>          ← 必ず最上位。テーマ色と画面の高さの基準になる
+        <v-app-bar>    ← 上部バー
+        <v-main>       ← 本文。app-bar の高さぶんの余白が自動で入る
 
-      <nav>
-        <RouterLink to="/">Home</RouterLink>
-        <RouterLink to="/about">About</RouterLink>
-      </nav>
-    </div>
-  </header>
+    【落とし穴】<v-main> の外にコンテンツを置くと app-bar の下に潜り込む。
+    【落とし穴】assets/main.css で #app に max-width や grid を掛けると
+                <v-app> が画面いっぱいに広がらず崩れる（Phase 0 で削除済み）。
+  -->
+  <v-app>
+    <v-app-bar color="primary" flat>
+      <!-- v-icon のアイコン名は mdi- で始まる（plugins/vuetify.js で mdi を既定に設定） -->
+      <v-icon icon="mdi-silverware-fork-knife" class="ms-4" />
+      <v-app-bar-title>Recipe Box</v-app-bar-title>
+    </v-app-bar>
 
-  <RouterView />
+    <v-main>
+      <v-container>
+        <!--
+          【Vue機能 / Sec13 / @p0】RouterView
+          今の URL に対応するコンポーネントがここに描画される。
+          対応関係は router/index.js の routes で定義している。
+          TODO(p5): ここを <KeepAlive> で包み、一覧の状態を保持できるようにする
+        -->
+        <RouterView />
+      </v-container>
+    </v-main>
+  </v-app>
 </template>
-
-<style scoped>
-header {
-  line-height: 1.5;
-  max-height: 100vh;
-}
-
-.logo {
-  display: block;
-  margin: 0 auto 2rem;
-}
-
-nav {
-  width: 100%;
-  font-size: 12px;
-  text-align: center;
-  margin-top: 2rem;
-}
-
-nav a.router-link-exact-active {
-  color: var(--color-text);
-}
-
-nav a.router-link-exact-active:hover {
-  background-color: transparent;
-}
-
-nav a {
-  display: inline-block;
-  padding: 0 1rem;
-  border-left: 1px solid var(--color-border);
-}
-
-nav a:first-of-type {
-  border: 0;
-}
-
-@media (min-width: 1024px) {
-  header {
-    display: flex;
-    place-items: center;
-    padding-right: calc(var(--section-gap) / 2);
-  }
-
-  .logo {
-    margin: 0 2rem 0 0;
-  }
-
-  header .wrapper {
-    display: flex;
-    place-items: flex-start;
-    flex-wrap: wrap;
-  }
-
-  nav {
-    text-align: left;
-    margin-left: -1rem;
-    font-size: 1rem;
-
-    padding: 1rem 0;
-    margin-top: 1rem;
-  }
-}
-</style>
