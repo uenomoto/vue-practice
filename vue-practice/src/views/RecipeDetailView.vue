@@ -24,8 +24,8 @@ import { useRouter } from 'vue-router'
 import BaseBadge from '@/components/base/BaseBadge.vue'
 import BaseCard from '@/components/base/BaseCard.vue'
 import BaseDifficultyMeter from '@/components/base/BaseDifficultyMeter.vue'
-import { categories } from '@/data/sampleRecipes'
-import { findRecipe, isFavorite, removeRecipe, toggleFavorite } from '@/data/recipeStore'
+import { useFavoriteStore } from '@/stores/favorites'
+import { useRecipeStore } from '@/stores/recipes'
 import { formatAmount, formatMinutes } from '@/utils/format'
 import { scaleAmount } from '@/utils/scale'
 
@@ -46,12 +46,14 @@ const props = defineProps({
 // 【比較】useRoute() は「今どこにいるか」、useRouter() は「どこへ行くか」。
 const router = useRouter()
 
-// beforeEnter で存在チェック済みなので、ここでは必ず見つかる
-const recipe = computed(() => findRecipe(props.id))
+const recipeStore = useRecipeStore()
+const favoriteStore = useFavoriteStore()
 
-const categoryName = computed(
-  () => categories.find((category) => category.id === recipe.value?.categoryId)?.name ?? '',
-)
+// ルーターの beforeEnter が読み込みの完了を待ってから通しているので、
+// ここに来た時点でレシピは揃っている（@p4 で非同期ガードにした）
+const recipe = computed(() => recipeStore.findById(props.id))
+
+const categoryName = computed(() => recipeStore.categoryNameOf(recipe.value?.categoryId))
 
 /**
  * 作りたい人数。レシピが想定している人数を初期値にする。
@@ -79,11 +81,31 @@ const scaledIngredients = computed(() => {
 // 元のレシピと人数が違うときだけ「◯人前に換算中」と出す
 const isScaled = computed(() => servings.value !== recipe.value?.servings)
 
-function handleDelete() {
+// 削除の通信中フラグ。二重送信を防ぐためにボタンを無効化する
+const isDeleting = ref(false)
+const deleteError = ref('')
+
+/**
+ * 【@p4】通信を伴う操作は「押せなくする」までが仕事
+ * 【なぜ】await の間もボタンは押せてしまう。連打すると
+ *   DELETE が何度も飛び、2回目以降は 404 になる。
+ */
+async function handleDelete() {
   if (!window.confirm(`「${recipe.value.title}」を削除します。よろしいですか？`)) return
 
-  removeRecipe(props.id)
-  router.push({ name: 'recipe-list' })
+  isDeleting.value = true
+  deleteError.value = ''
+
+  try {
+    await recipeStore.remove(props.id)
+    // レシピが消えたら、お気に入りからも取り除く（ストア間の連携）
+    favoriteStore.forget(props.id)
+    router.push({ name: 'recipe-list' })
+  } catch (e) {
+    deleteError.value = e.message
+  } finally {
+    isDeleting.value = false
+  }
 }
 </script>
 
@@ -108,17 +130,21 @@ function handleDelete() {
       </div>
 
       <div class="detail__actions">
-        <button type="button" class="btn btn--ghost" @click="toggleFavorite(recipe.id)">
-          {{ isFavorite(recipe.id) ? '★ お気に入り' : '☆ お気に入りに追加' }}
+        <button type="button" class="btn btn--ghost" @click="favoriteStore.toggle(recipe.id)">
+          {{ favoriteStore.has(recipe.id) ? '★ お気に入り' : '☆ お気に入りに追加' }}
         </button>
 
         <RouterLink :to="{ name: 'recipe-edit', params: { id: recipe.id } }" class="btn"
           >編集</RouterLink
         >
 
-        <button type="button" class="btn btn--ghost" @click="handleDelete">削除</button>
+        <button type="button" class="btn btn--ghost" :disabled="isDeleting" @click="handleDelete">
+          {{ isDeleting ? '削除中…' : '削除' }}
+        </button>
       </div>
     </header>
+
+    <p v-if="deleteError" class="detail__error">{{ deleteError }}</p>
 
     <p v-if="recipe.description" class="detail__desc">{{ recipe.description }}</p>
 
@@ -213,6 +239,15 @@ function handleDelete() {
 .detail__desc {
   margin: 0;
   opacity: 0.9;
+}
+
+.detail__error {
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid rgb(var(--v-theme-error));
+  border-radius: 4px;
+  color: rgb(var(--v-theme-error));
+  font-size: 0.88rem;
 }
 
 .detail__card {
