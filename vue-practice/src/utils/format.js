@@ -27,3 +27,21 @@ export function formatMinutes(minutes) {
 
   return rest === 0 ? `${hours}時間` : `${hours}時間${rest}分`
 }
+
+/**
+ * 材料の分量を表示用の文字列にする。  @phase 3
+ *
+ * 【なぜ必要か】人数で割ると 1.5 や 0.67 のような小数が出る一方、
+ *   3 はそのまま「3」と出したい。toFixed(2) を無条件に使うと
+ *   「3.00個」になってしまうので、末尾の 0 を落として
+ *   必要なときだけ小数を見せる。
+ *
+ * @param {number} amount 分量
+ * @returns {string} 例: 3 → "3" / 1.5 → "1.5" / 0.67 → "0.67"
+ */
+export function formatAmount(amount) {
+  if (!Number.isFinite(amount)) return '—'
+
+  // 小数第2位で丸めると "1.50" のような余分な 0 は自然に落ちる
+  return String(Math.round(amount * 100) / 100)
+}

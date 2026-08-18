@@ -1,99 +1,88 @@
 <script setup>
 /**
  * ============================================================
- *  RecipeFilterBar.vue  /  @phase 2
+ *  RecipeFilterBar.vue  /  @phase 3（Phase 2 から書き換え）
  * ------------------------------------------------------------
  *  検索・絞り込み・並び替えの操作パネル。
  *
  *  【このファイルで学ぶこと】
- *    Sec6 : props は読み取り専用。変更は emit で親に依頼する
- *    Sec3 : 書き込み可能な computed を「props ⇔ emit」の変換に使う
- *    Sec4 : v-show / v-if
+ *    Sec10 : defineModel() を複数使う（引数付き v-model）
+ *    Sec10 : v-model 修飾子 .number
  *
- *  【責務の境界】
- *    ・絞り込みの**条件を持たない**。持っているのは親（RecipeListView）
- *    ・絞り込みの**実行もしない**。ここは入力を受け取って伝えるだけ
+ *  【Phase 2 から何が消えたか】← ここが今回の見どころ
+ *    Phase 2 では、項目ごとにこういう定型文を作っていた:
+ *
+ *      const props = defineProps({ filters: { type: Object, required: true } })
+ *      const emit  = defineEmits(['update:filters'])
+ *      function filterModel(key) {
+ *        return computed({
+ *          get: () => props.filters[key],
+ *          set: (v) => emit('update:filters', { ...props.filters, [key]: v }),
+ *        })
+ *      }
+ *      const categoryId = filterModel('categoryId')   // ×4
+ *
+ *    これが下の defineModel() 1行ずつに置き換わった。
+ *    **やっていることは同じ**。defineModel は
+ *    「prop + update: イベント + 書き込み可能 computed」の糖衣構文。
+ *
+ *  【責務の境界】（Phase 2 から変わらず）
+ *    絞り込みの条件も、絞り込みの実行も、ここは持たない。
  * ============================================================
  */
 import { computed } from 'vue'
 
+import BaseTextField from '@/components/base/BaseTextField.vue'
 import { formatMinutes } from '@/utils/format'
 
-const props = defineProps({
-  keyword: { type: String, default: '' },
-  // filters は { categoryId, favoriteOnly, maxMinutes, sortBy } の形
-  filters: { type: Object, required: true },
+/**
+ * 【Vue機能 / Sec10 / @p3】引数付きの defineModel()
+ *   defineModel('categoryId') は
+ *     ・categoryId という prop
+ *     ・update:categoryId というイベント
+ *   を作る。親側は v-model:category-id="..." と書ける。
+ *
+ * 【なぜ複数持てるのか】v-model は「特定の名前の prop とイベントの組」に
+ *   すぎないので、名前を変えればいくつでも共存できる。
+ *   引数なしの defineModel() は modelValue という既定の名前を使うだけ。
+ */
+const keyword = defineModel('keyword', { type: String, default: '' })
+const categoryId = defineModel('categoryId', { type: String, default: 'all' })
+const favoriteOnly = defineModel('favoriteOnly', { type: Boolean, default: false })
+const maxMinutes = defineModel('maxMinutes', { type: Number, default: 120 })
+const sortBy = defineModel('sortBy', { type: String, default: 'newest' })
+const allFavorited = defineModel('allFavorited', { type: Boolean, default: false })
+
+defineProps({
   categories: { type: Array, default: () => [] },
   recentKeywords: { type: Array, default: () => [] },
-  // 表示中が全部お気に入りかどうか（親の書き込み可能 computed の値）
-  allFavorited: { type: Boolean, default: false },
   hasResults: { type: Boolean, default: false },
 })
 
-const emit = defineEmits(['update:keyword', 'update:filters', 'update:allFavorited', 'reset'])
+const emit = defineEmits(['reset'])
 
-/**
- * 【Vue機能 / Sec6 / @p2】props は書き換えられない
- * 【落とし穴】props.keyword = value と書くと Vue が警告を出す。
- *   さらに厄介なのは props.filters.categoryId = value のほうで、
- *   これは**警告も出ずに動いてしまう**（中身までは監視していないため）。
- *   動くからこそ危ない。どこで値が変わったのか追えなくなる。
- *
- * 【なぜ書き込み可能な computed を挟むのか】
- *   <input v-model="..."> は「読む」と「書く」の両方を要求する。
- *   props は読むだけなので、そのままでは v-model に繋げない。
- *   get で props を読み、set で emit する computed を作れば橋渡しできる。
- */
-const keywordModel = computed({
-  get: () => props.keyword,
-  set: (value) => emit('update:keyword', value),
-})
-
-const allFavoritedModel = computed({
-  get: () => props.allFavorited,
-  set: (value) => emit('update:allFavorited', value),
-})
-
-/**
- * filters の各項目ぶんの「読み書き変換」をまとめて作る小さな工場。
- *
- * 【なぜ工場にしたのか】4項目それぞれに同じ形の computed が要る。
- *   4回コピペするより、差分（キー名）だけを引数にしたほうが直しやすい。
- * 【なぜ新しいオブジェクトを emit するのか】props.filters を直接書き換えず、
- *   コピーを作って渡す。変更が必ず親を経由するので流れが追える。
- * 【TODO(p3)】defineModel() を使うと、この定型文がまるごと不要になる。
- *   Phase 3 で「同じことが1行で書ける」を体験する。
- */
-function filterModel(key) {
-  return computed({
-    get: () => props.filters[key],
-    set: (value) => emit('update:filters', { ...props.filters, [key]: value }),
-  })
-}
-
-const categoryId = filterModel('categoryId')
-const favoriteOnly = filterModel('favoriteOnly')
-const maxMinutes = filterModel('maxMinutes')
-const sortBy = filterModel('sortBy')
-
-// 【落とし穴 / @p2】素の <input type="range"> の v-model は **文字列** を返す。
-//   Number() を挟まないと formatMinutes が数値として扱えない。
-//   Phase 3 で v-model.number 修飾子を使うと、この変換が不要になる。
-const maxMinutesLabel = computed(() => formatMinutes(Number(maxMinutes.value)))
+// 【Phase 2 からの回収】ここは以前 formatMinutes(Number(maxMinutes.value)) だった。
+//   テンプレート側で v-model.number を使うようにしたので、
+//   maxMinutes は最初から数値。Number() での変換が要らなくなった。
+const maxMinutesLabel = computed(() => formatMinutes(maxMinutes.value))
 </script>
 
 <template>
   <section class="filters">
-    <label class="field">
-      <span class="field__label">キーワード</span>
-      <!--
-        【Vue機能 / Sec3 / @p2】v-model は「値のバインド」＋「入力の受け取り」
-        ここでは書き込み可能な computed に繋いでいるので、
-        入力のたびに set() が走り、親へ emit される。
-        TODO(p3): .trim 修飾子と自作の BaseTextField（defineModel）に置き換える
-      -->
-      <input v-model="keywordModel" type="search" placeholder="肉じゃが、作り置き…" />
-    </label>
+    <!--
+      【Phase 2 からの回収 / @p3】自作の BaseTextField に v-model で繋ぐ
+      素の <input> と同じ書き味のまま、中身は defineModel() で作られている。
+      【なぜ .trim を付けないのか】検索欄は入力の途中経過をそのまま扱いたい。
+        .trim は末尾の空白を1文字ごとに削るので、単語の区切りに
+        スペースを打てなくなる。前後の空白を落とすのは、絞り込みを
+        計算する側（親の computed）で trim() すれば足りる。
+    -->
+    <BaseTextField
+      v-model="keyword"
+      label="キーワード"
+      type="search"
+      placeholder="肉じゃが、作り置き…"
+    />
 
     <label class="field">
       <span class="field__label">カテゴリ</span>
@@ -109,7 +98,17 @@ const maxMinutesLabel = computed(() => formatMinutes(Number(maxMinutes.value)))
       <span class="field__label">
         調理時間 <em class="field__hint">{{ maxMinutesLabel }}以内</em>
       </span>
-      <input v-model="maxMinutes" type="range" min="10" max="120" step="5" />
+      <!--
+        【Vue機能 / Sec10 / @p3】v-model 修飾子 .number
+        素の <input> の値は常に文字列。.number を付けると
+        Vue が数値へ変換してから代入してくれる。
+        【なぜ効くのか】特別な魔法ではなく、v-model が展開されるときに
+          Number() 相当の変換が挟まるだけ。
+        【実験】.number を外すと maxMinutesLabel が "NaN" ではなく
+          文字列のまま扱われ、絞り込みの比較（>）が文字列比較になって
+          意図しない結果になる。
+      -->
+      <input v-model.number="maxMinutes" type="range" min="10" max="120" step="5" />
     </label>
 
     <label class="field">
@@ -128,11 +127,10 @@ const maxMinutesLabel = computed(() => formatMinutes(Number(maxMinutes.value)))
       </label>
 
       <label class="check">
-        <input v-model="allFavoritedModel" type="checkbox" :disabled="!hasResults" />
+        <input v-model="allFavorited" type="checkbox" :disabled="!hasResults" />
         <span>表示中をすべてお気に入り</span>
       </label>
 
-      <!-- 値を持たない「起きたこと」だけの通知なので、payload なしで emit する -->
       <button type="button" class="btn btn--ghost" @click="emit('reset')">条件をリセット</button>
     </div>
 
@@ -143,7 +141,7 @@ const maxMinutesLabel = computed(() => formatMinutes(Number(maxMinutes.value)))
         :key="word"
         type="button"
         class="tag tag--button"
-        @click="keywordModel = word"
+        @click="keyword = word"
       >
         {{ word }}
       </button>

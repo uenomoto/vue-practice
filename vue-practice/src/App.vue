@@ -25,7 +25,23 @@ import { RouterView } from 'vue-router'
     <v-app-bar color="primary" flat>
       <!-- v-icon のアイコン名は mdi- で始まる（plugins/vuetify.js で mdi を既定に設定） -->
       <v-icon icon="mdi-silverware-fork-knife" class="ms-4" />
-      <v-app-bar-title>Recipe Box</v-app-bar-title>
+      <v-app-bar-title>
+        <!--
+          【Vue機能 / Sec13 / @p3】RouterLink
+          <a href> と違い、ページ全体を再読み込みせずに画面だけ差し替える。
+          【なぜアプリ名をリンクにするのか】どの画面からでも一覧に戻れる、
+          という一般的な慣習に合わせるため。
+        -->
+        <RouterLink :to="{ name: 'recipe-list' }" class="app-title">Recipe Box</RouterLink>
+      </v-app-bar-title>
+
+      <!--
+        【@p3】active-class は「今このルートにいる」ときに付くクラス。
+        RouterLink が自動で付けてくれるので、現在地の強調に使える。
+      -->
+      <RouterLink :to="{ name: 'recipe-create' }" class="app-nav" active-class="app-nav--active">
+        レシピを追加
+      </RouterLink>
     </v-app-bar>
 
     <v-main>
@@ -41,3 +57,26 @@ import { RouterView } from 'vue-router'
     </v-main>
   </v-app>
 </template>
+
+<style scoped>
+/* app-bar の中のリンクは、地の色に合わせて下線なしにする */
+.app-title,
+.app-nav {
+  color: inherit;
+  text-decoration: none;
+}
+
+.app-nav {
+  margin-inline-end: 1rem;
+  font-size: 0.9rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 4px;
+}
+
+/* RouterLink が現在地に自動で付けるクラス */
+.app-nav--active {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: transparent;
+}
+</style>

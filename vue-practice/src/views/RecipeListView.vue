@@ -1,65 +1,44 @@
 <script setup>
 /**
  * ============================================================
- *  RecipeListView.vue  /  @phase 2
+ *  RecipeListView.vue  /  @phase 3（Phase 2 から更新）
  * ------------------------------------------------------------
- *  レシピ一覧画面。**状態を持ち、判断を下す**役割に専念する。
+ *  レシピ一覧画面。絞り込みの判断と、詳細画面への橋渡しを担う。
+ *
+ *  【Phase 2 から何が変わったか】
+ *    1. recipes と favoriteIds を **共有ストアへ移した**
+ *       画面が1つだったときは、この画面が持っていれば足りた。
+ *       詳細・編集ができた今は「どの画面から見ても同じ一覧」が要る。
+ *    2. フィルタの受け渡しが **複数の v-model** になった
+ *       Phase 2 の :filters + @update:filters が
+ *       v-model:category-id のような形に置き換わった。
+ *    3. カードのクリックが「手順の開閉」から「詳細へ遷移」になった
  *
  *  【このファイルで学ぶこと】
- *    Sec5 : <script setup> は import しただけでコンポーネント登録が済む
- *    Sec6 : props を渡し、emit を受け取る（データは下へ、通知は上へ）
- *    Sec9 : スコープ付き slot を「使う側」から書く
- *
- *  【Phase 1 から何が変わったか】
- *    見た目と挙動は**1ミリも変えていない**。変えたのは置き場所だけ。
- *    550行 → 約130行。減った分は下の6コンポーネントに移った。
- *
- *      RecipeStats.vue        集計の表示
- *      RecipeFilterBar.vue    絞り込みの操作パネル
- *      RecipeQuickAddForm.vue 簡易登録フォーム
- *      RecipeList.vue         並べ方と空状態
- *        └ RecipeCard.vue     1件の見た目
- *            ├ BaseCard.vue            カードの器（v-card のラッパー）
- *            ├ BaseBadge.vue           カテゴリ名の丸バッジ
- *            └ BaseDifficultyMeter.vue 難易度の★とバー
- *
- *  【この分割で何が良くなったのか】
- *    ・1画面の全体像が最初の画面に収まるようになった
- *    ・「どこを直せばいいか」がファイル名で分かるようになった
- *    ・カードや器を、別の画面（お気に入り一覧など）で使い回せるようになった
- *    TODO(p3): /favorites でこの RecipeList をそのまま再利用する
- *
- *  【残っている状態はここに集約】
- *    recipes / keyword / filters / favoriteIds / expandedId
- *    → 複数の子が必要とする値だけを親が持つ、が分割の判断基準。
+ *    Sec10 : 引数付き v-model を複数使う
+ *    Sec13 : useRouter によるプログラムからの遷移、RouterLink
  * ============================================================
  */
 import { computed, reactive, ref, watch, watchEffect } from 'vue'
+import { useRouter } from 'vue-router'
 
+import RecipeCard from '@/components/recipe/RecipeCard.vue'
 import RecipeFilterBar from '@/components/recipe/RecipeFilterBar.vue'
 import RecipeList from '@/components/recipe/RecipeList.vue'
-import RecipeCard from '@/components/recipe/RecipeCard.vue'
-import RecipeQuickAddForm from '@/components/recipe/RecipeQuickAddForm.vue'
 import RecipeStats from '@/components/recipe/RecipeStats.vue'
-import { categories, sampleRecipes } from '@/data/sampleRecipes'
+import { favoriteIds, isFavorite, recipes, setFavorites, toggleFavorite } from '@/data/recipeStore'
+import { categories } from '@/data/sampleRecipes'
 import { formatMinutes } from '@/utils/format'
 
-/**
- * 【Vue機能 / Sec5 / @p2】コンポーネントの登録
- *   <script setup> では **import しただけで登録が済む**。
- *   Options API のように components: { RecipeCard } を書く必要がない。
- * 【比較】main.js で app.component('RecipeCard', ...) とすれば全画面で
- *   使えるグローバル登録もできる。ただし
- *   「どこから来たコンポーネントか」がテンプレートから追えなくなり、
- *   使っていなくてもバンドルに含まれてしまう。
- *   基本はこのローカル登録（import）を使う。
- */
+const router = useRouter()
 
 /* ────────────────────────────────────────────
-   1. 状態（state）
+   1. この画面だけの状態
    ──────────────────────────────────────────── */
 
-const recipes = ref([...sampleRecipes])
+// 【なぜこれらはストアに移さないのか】
+//   検索条件や開閉状態は「この画面をどう見るか」の話で、
+//   他の画面には関係がない。共有する必要がないものは画面に置いておく。
 const keyword = ref('')
 
 const filters = reactive({
@@ -69,10 +48,7 @@ const filters = reactive({
   sortBy: 'newest',
 })
 
-// TODO(p4): Pinia ストアに移し、localStorage で永続化する
-const favoriteIds = ref([])
 const isFilterOpen = ref(true)
-const expandedId = ref(null)
 const recentKeywords = ref([])
 
 /* ────────────────────────────────────────────
@@ -107,7 +83,7 @@ watch(keyword, (value) => {
 })
 
 /* ────────────────────────────────────────────
-   3. 導出される値（computed）
+   3. 導出される値
    ──────────────────────────────────────────── */
 
 const hasActiveFilter = computed(
@@ -128,7 +104,7 @@ const filteredRecipes = computed(() => {
       if (!haystack.includes(query)) return false
     }
     if (filters.categoryId !== 'all' && recipe.categoryId !== filters.categoryId) return false
-    if (filters.favoriteOnly && !favoriteIds.value.includes(recipe.id)) return false
+    if (filters.favoriteOnly && !isFavorite(recipe.id)) return false
     if (recipe.cookingMinutes > filters.maxMinutes) return false
 
     return true
@@ -154,43 +130,26 @@ const stats = computed(() => {
   }
 })
 
-// 書き込み可能な computed（Sec3 / @p1）。子には値だけ渡し、
-// 変更の通知は @update:all-favorited で受け取る。
+// 書き込み可能な computed（Sec3 / @p1）。v-model:all-favorited で子に繋ぐ
 const allFavorited = computed({
   get() {
     const list = filteredRecipes.value
-    return list.length > 0 && list.every((recipe) => favoriteIds.value.includes(recipe.id))
+    return list.length > 0 && list.every((recipe) => isFavorite(recipe.id))
   },
   set(shouldFavorite) {
     const targetIds = filteredRecipes.value.map((recipe) => recipe.id)
 
-    favoriteIds.value = shouldFavorite
-      ? [...new Set([...favoriteIds.value, ...targetIds])]
-      : favoriteIds.value.filter((id) => !targetIds.includes(id))
+    setFavorites(
+      shouldFavorite
+        ? [...favoriteIds.value, ...targetIds]
+        : favoriteIds.value.filter((id) => !targetIds.includes(id)),
+    )
   },
 })
 
 /* ────────────────────────────────────────────
    4. 操作
    ──────────────────────────────────────────── */
-
-function isFavorite(id) {
-  return favoriteIds.value.includes(id)
-}
-
-function toggleFavorite(id) {
-  favoriteIds.value = isFavorite(id)
-    ? favoriteIds.value.filter((favoriteId) => favoriteId !== id)
-    : [...favoriteIds.value, id]
-}
-
-function toggleExpand(id) {
-  expandedId.value = expandedId.value === id ? null : id
-}
-
-function categoryNameOf(categoryId) {
-  return categories.find((category) => category.id === categoryId)?.name ?? ''
-}
 
 function resetFilters() {
   keyword.value = ''
@@ -201,34 +160,26 @@ function resetFilters() {
   filters.sortBy = 'newest'
 }
 
-function addRecipe({ title, categoryId, cookingMinutes }) {
-  recipes.value = [
-    {
-      id: `local-${Date.now()}`,
-      title,
-      categoryId,
-      description: '',
-      imageUrl: '',
-      servings: 2,
-      cookingMinutes,
-      difficulty: 1,
-      tags: [],
-      ingredients: [],
-      steps: [],
-      note: '',
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    },
-    ...recipes.value,
-  ]
+// 【Vue機能 / Sec13 / @p3】プログラムからの遷移
+// 【比較】RouterLink はテンプレートに書く宣言的な遷移、
+//   router.push() は処理の途中で条件を見て飛ばしたいときに使う。
+function openRecipe(id) {
+  router.push({ name: 'recipe-detail', params: { id } })
 }
 </script>
 
 <template>
   <div class="recipe-list-view">
     <header class="page-head">
-      <h1 class="text-h4">レシピ一覧</h1>
-      <p class="text-body-2 text-medium-emphasis">キーワード・カテゴリ・調理時間で絞り込めます。</p>
+      <div>
+        <h1 class="text-h4">レシピ一覧</h1>
+        <p class="text-body-2 text-medium-emphasis">
+          キーワード・カテゴリ・調理時間で絞り込めます。
+        </p>
+      </div>
+
+      <!-- RouterLink は <a> を描く。中クリックや「新しいタブで開く」も効く -->
+      <RouterLink :to="{ name: 'recipe-create' }" class="btn">＋ レシピを追加</RouterLink>
     </header>
 
     <RecipeStats :stats="stats" />
@@ -238,57 +189,51 @@ function addRecipe({ title, categoryId, cookingMinutes }) {
     </button>
 
     <!--
-      【Vue機能 / Sec6 / @p2】props を渡し、emit を受け取る
-      「データは下へ（:xxx）、通知は上へ（@xxx）」が Vue の基本の流れ。
+      【Vue機能 / Sec10 / @p3】引数付き v-model を複数まとめて使う
 
-      【なぜ v-model:keyword と書かないのか】
-        v-model:keyword="keyword" は
-        :keyword="keyword" + @update:keyword="keyword = $event" の略記。
-        いまは省略せずに書いて、中で何が起きているかを見えるようにしている。
-        TODO(p3): defineModel() と合わせて v-model 版に書き換える
+      v-model:category-id="filters.categoryId" は
+        :category-id="filters.categoryId"
+        @update:category-id="filters.categoryId = $event"
+      の略記。Phase 2 では下の行を全部手で書いていた:
+
+        :filters="filters"
+        @update:filters="Object.assign(filters, $event)"
+
+      子側が defineModel('categoryId') を宣言したことで、
+      項目ごとに直接繋げるようになった。
     -->
     <RecipeFilterBar
       v-show="isFilterOpen"
-      :keyword="keyword"
-      :filters="filters"
+      v-model:keyword="keyword"
+      v-model:category-id="filters.categoryId"
+      v-model:favorite-only="filters.favoriteOnly"
+      v-model:max-minutes="filters.maxMinutes"
+      v-model:sort-by="filters.sortBy"
+      v-model:all-favorited="allFavorited"
       :categories="categories"
       :recent-keywords="recentKeywords"
-      :all-favorited="allFavorited"
       :has-results="filteredRecipes.length > 0"
-      @update:keyword="keyword = $event"
-      @update:filters="Object.assign(filters, $event)"
-      @update:all-favorited="allFavorited = $event"
       @reset="resetFilters"
     />
 
-    <!-- 子が emit した payload は $event で受け取れる -->
-    <RecipeQuickAddForm :categories="categories" @submit="addRecipe" />
-
     <RecipeList :recipes="filteredRecipes">
-      <!--
-        【Vue機能 / Sec9 / @p2】スコープ付き slot を受け取る
-        #item は v-slot:item の略記。
-        ="{ recipe }" で、子が :recipe として渡してくれた値を分割代入している。
-        繰り返すのは RecipeList、1件をどう描くかを決めるのはここ、という分担。
-      -->
+      <!-- スコープ付き slot。繰り返しは RecipeList、1件の見た目はここ -->
       <template #item="{ recipe }">
         <RecipeCard
           :recipe="recipe"
-          :category-name="categoryNameOf(recipe.categoryId)"
+          :category-name="categories.find((c) => c.id === recipe.categoryId)?.name ?? ''"
           :favorite="isFavorite(recipe.id)"
-          :expanded="expandedId === recipe.id"
           @toggle-favorite="toggleFavorite"
-          @toggle-expand="toggleExpand"
+          @open="openRecipe"
         />
       </template>
 
-      <!-- 名前付き slot。0件のときだけ描かれる -->
       <template #empty>
         <p v-if="hasActiveFilter">
           条件に合うレシピがありません。<br />
           <button type="button" class="btn btn--ghost" @click="resetFilters">条件をリセット</button>
         </p>
-        <p v-else>レシピがまだありません。上のフォームから追加してみてください。</p>
+        <p v-else>レシピがまだありません。「＋ レシピを追加」から登録してください。</p>
       </template>
     </RecipeList>
   </div>
@@ -301,7 +246,21 @@ function addRecipe({ title, categoryId, cookingMinutes }) {
   gap: 1.25rem;
 }
 
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
 .page-head h1 {
   margin-bottom: 0.25rem;
+}
+
+/* RouterLink は <a> になるので、ボタンに見せるための調整 */
+.page-head a.btn {
+  text-decoration: none;
+  white-space: nowrap;
 }
 </style>

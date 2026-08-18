@@ -10,12 +10,17 @@ Vue の主要機能を、**1つのアプリを段階的に育てながら**、**
 
 ## 現在地
 
-**Phase 1 完了**（基礎: `ref` / `computed` / `watch` / `v-for` / `v-if` / `v-model` を
-`RecipeListView.vue` 1ファイルにベタ書き。約550行）。
-**次は Phase 2**（コンポーネント分割: `props` / `emit` / `slot` / フォールスルー属性）。
+**Phase 2 完了**（コンポーネント分割: `props` / `emit` / `slot` / フォールスルー属性）。
+`RecipeListView.vue` を8コンポーネントへ分割し、見た目と挙動は変えていない
+（SSR でレンダリングして Phase 1 と比較し、可視テキストの完全一致を確認済み）。
 
-> Phase 2 の完了条件は「**見た目と挙動が Phase 1 と完全に同じまま**、ファイルだけが分割されている」。
-> `git diff phase1 phase2 --stat` で分割の成果が行数で確認できる。
+**次は Phase 3**（Vue Router + フォーム: 動的ルート / `defineModel` / `v-model` 修飾子）。
+
+> Phase 3 で回収する伏線が2つある。
+> - `RecipeFilterBar.vue` の `filterModel()` 定型文 → `defineModel()` で消える
+> - `Number(...)` の手動変換（2か所）→ `v-model.number` 修飾子で不要になる
+>
+> どちらも `grep -rn "TODO(p3)" src/` で引ける。
 
 > **正確な到達点は `git tag -l | tail -1` で確認すること。**
 > この記述より git タグのほうが信頼できる（実際のコミットに紐づくため）。

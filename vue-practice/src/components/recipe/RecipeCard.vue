@@ -47,10 +47,6 @@ defineProps({
     type: Boolean,
     default: false,
   },
-  expanded: {
-    type: Boolean,
-    default: false,
-  },
 })
 
 // 【Vue機能 / Sec6 / @p2】defineEmits — 子から親へイベントを投げる
@@ -59,9 +55,14 @@ defineProps({
 //   @toggle-favorite のように書くのが確実。
 // 【比較】配列構文 ['toggle-favorite'] でも書けるが、オブジェクト構文にすると
 //   引数の検証関数を書けて、「何を渡すイベントなのか」が宣言として残る。
+// 【@p3】Phase 2 の toggle-expand（手順の開閉）は open に置き換えた。
+//   手順の表示は詳細画面（/recipes/:id）の仕事になったため。
+//   カードは「開いてほしい」と伝えるだけで、遷移そのものは親に任せる。
+// 【なぜ RouterLink を中に置かないのか】そうするとこのカードが
+//   ルーターに依存し、一覧以外の場所で使い回しにくくなる。
 const emit = defineEmits({
   'toggle-favorite': (id) => typeof id === 'string',
-  'toggle-expand': (id) => typeof id === 'string',
+  open: (id) => typeof id === 'string',
 })
 </script>
 
@@ -77,7 +78,7 @@ const emit = defineEmits({
   <BaseCard
     class="recipe-card"
     :class="{ 'recipe-card--favorite': favorite }"
-    @click="emit('toggle-expand', recipe.id)"
+    @click="emit('open', recipe.id)"
   >
     <!-- 【Vue機能 / Sec9 / @p2】名前付き slot に差し込む（#header は v-slot:header の略） -->
     <template #header>
@@ -86,9 +87,9 @@ const emit = defineEmits({
       <!--
         【Vue機能 / Sec3 / @p2】イベント修飾子 .stop
         カード全体にも @click が付いているので、これが無いと
-        ★を押した瞬間にカードの開閉も同時に起きてしまう。
+        ★を押した瞬間に詳細画面へ飛んでしまう。
         .stop はイベントの伝播（バブリング）を止める。
-        【実験】.stop を消すと、★を押すたびに手順が開閉するのが分かる。
+        【実験】.stop を消すと、★を押すたびに詳細へ遷移するのが分かる。
       -->
       <button
         type="button"
@@ -131,11 +132,6 @@ const emit = defineEmits({
       </template>
       <template v-if="recipe.ingredients.length > 3">ほか</template>
     </p>
-
-    <!-- 開いている1件だけ DOM を作る（v-show ではなく v-if を選んでいる） -->
-    <ol v-if="expanded && recipe.steps.length > 0" class="steps">
-      <li v-for="step in recipe.steps" :key="step.id">{{ step.text }}</li>
-    </ol>
   </BaseCard>
 </template>
 
@@ -208,12 +204,5 @@ const emit = defineEmits({
   margin: 0;
   font-size: 0.78rem;
   opacity: 0.75;
-}
-
-.steps {
-  margin: 0.3rem 0 0;
-  padding-left: 1.15rem;
-  font-size: 0.82rem;
-  line-height: 1.75;
 }
 </style>
